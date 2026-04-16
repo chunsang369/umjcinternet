@@ -19,10 +19,18 @@ const storage = multer.diskStorage({
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, 'arc-' + uniqueSuffix + path.extname(file.originalname));
+    const prefix = file.fieldname === 'arc_file' ? 'arc' :
+                   file.fieldname === 'bankbook_file' ? 'bankbook' :
+                   file.fieldname === 'card_file' ? 'card' : 'file';
+    cb(null, prefix + '-' + uniqueSuffix + path.extname(file.originalname));
   }
 });
-const upload = multer({ storage: storage });
+const upload = multer({ storage: storage, limits: { fileSize: 10 * 1024 * 1024 } });
+const uploadFields = upload.fields([
+  { name: 'arc_file', maxCount: 1 },
+  { name: 'bankbook_file', maxCount: 1 },
+  { name: 'card_file', maxCount: 1 }
+]);
 
 const app = express();
 const PORT = 8081;
@@ -62,6 +70,14 @@ db.exec(`
     notes TEXT DEFAULT ''
   );
 `);
+
+// Add new columns for payment details (safe to re-run)
+try { db.exec(`ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT ''`); } catch(e) {}
+try { db.exec(`ALTER TABLE orders ADD COLUMN bank_name TEXT DEFAULT ''`); } catch(e) {}
+try { db.exec(`ALTER TABLE orders ADD COLUMN bank_account_number TEXT DEFAULT ''`); } catch(e) {}
+try { db.exec(`ALTER TABLE orders ADD COLUMN card_last4 TEXT DEFAULT ''`); } catch(e) {}
+try { db.exec(`ALTER TABLE orders ADD COLUMN bankbook_filename TEXT DEFAULT ''`); } catch(e) {}
+try { db.exec(`ALTER TABLE orders ADD COLUMN card_filename TEXT DEFAULT ''`); } catch(e) {}
 
 // ── Seed Admin User (pre-computed bcrypt hash — password never stored in plaintext) ──
 const ADMIN_USERNAME = 'umjc25';
@@ -124,10 +140,12 @@ app.get('/api/auth-check', (req, res) => {
 // ══════════════════════════════════════════════════════════════
 //  ORDER SUBMISSION API
 // ══════════════════════════════════════════════════════════════
-app.post('/api/orders', upload.single('arc_file'), (req, res) => {
+app.post('/api/orders', uploadFields, (req, res) => {
   try {
     const d = req.body;
-    const arcFilename = req.file ? req.file.filename : (d.arc_filename || '');
+    const arcFilename = req.files?.arc_file?.[0]?.filename || (d.arc_filename || '');
+    const bankbookFilename = req.files?.bankbook_file?.[0]?.filename || '';
+    const cardFilename = req.files?.card_file?.[0]?.filename || '';
     const orderId = 'CE-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     const now = new Date().toISOString();
 
@@ -135,14 +153,18 @@ app.post('/api/orders', upload.single('arc_file'), (req, res) => {
       INSERT INTO orders (
         order_id, submitted_at, isp, plan_name, speed, tv_tier,
         monthly_fee, installation_fee, wifi_router,
-        customer_name, nationality, arc_number, phone, address, install_date, bank_info, arc_filename, status
+        customer_name, nationality, arc_number, phone, address, install_date,
+        bank_info, arc_filename, payment_method, bank_name, bank_account_number,
+        card_last4, bankbook_filename, card_filename, notes, status
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
     `).run(
       orderId, now,
       d.isp || '', d.plan_name || '', d.speed || '', d.tv_tier || '',
-      d.monthly_fee || '', d.installation_fee || '', d.wifi_router || 'No',
-      d.customer_name || '', d.nationality || '', d.arc_number || '', d.phone || '', d.address || '', d.install_date || '', d.bank_info || '', arcFilename
+      d.monthly_fee || '', d.installation_fee || '', d.wifi_router || 'Included',
+      d.customer_name || '', d.nationality || '', d.arc_number || '', d.phone || '', d.address || '', d.install_date || '',
+      d.bank_info || '', arcFilename, d.payment_method || '', d.bank_name || '', d.bank_account_number || '',
+      d.card_last4 || '', bankbookFilename, cardFilename, d.notes || ''
     );
 
     res.json({ success: true, orderId });

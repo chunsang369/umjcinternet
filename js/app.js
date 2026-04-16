@@ -106,9 +106,12 @@ function renderPlanCard(plan) {
           <span class="product-brand">${plan.provider}</span>
           <span class="speed-badge">${plan.speed}</span>
         </div>
-        <h3 class="product-card-name" style="margin-bottom: var(--space-4);">${plan.type === 'internet' ? 'Internet Only' : 'Internet + TV Bundle'}</h3>
+        <h3 class="product-card-name" style="margin-bottom: var(--space-2);">${plan.type === 'internet' ? 'Internet Only' : 'Internet + TV Bundle'}</h3>
+        <div style="margin-bottom: var(--space-4);">
+          <span class="wifi-included-badge">📶 + WiFi Included</span>
+        </div>
         <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--space-2);">
-          Installation Fee: ${plan.installationFee} won
+          Installation Fee: ₩${plan.installationFee}
         </p>
         <div class="product-card-footer">
           <div class="product-price">
@@ -192,7 +195,6 @@ function initPlansPage() {
   renderPlans();
 }
 
-// ── Apply Page Logic ─────────────────────────────────────────
 function initApplyPage() {
   const area = document.getElementById('orderFormArea');
   if (!area) return;
@@ -201,19 +203,82 @@ function initApplyPage() {
   const selectedIsp = urlParams.get('isp');
   const selectedPlanId = urlParams.get('plan');
 
+  let formState = {};
+
   renderStep1();
 
+  // ── Step progress bar ────────────────────────────────────
+  function renderStepProgress(step) {
+    return `
+      <div class="step-progress">
+        <div class="step-progress-item ${step > 1 ? 'done' : step === 1 ? 'active' : ''}">
+          <div class="step-circle">${step > 1 ? '✓' : '1'}</div>
+          <span>Plan</span>
+        </div>
+        <div class="step-line ${step > 1 ? 'active' : ''}"></div>
+        <div class="step-progress-item ${step > 2 ? 'done' : step === 2 ? 'active' : ''}">
+          <div class="step-circle">${step > 2 ? '✓' : '2'}</div>
+          <span>Information</span>
+        </div>
+        <div class="step-line ${step > 2 ? 'active' : ''}"></div>
+        <div class="step-progress-item ${step === 3 ? 'active' : ''}">
+          <div class="step-circle">3</div>
+          <span>Review</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── File upload helper ───────────────────────────────────
+  function setupFileUpload(uploadAreaId, fileInputId, fileNameId) {
+    const uploadArea = document.getElementById(uploadAreaId);
+    const fileInput = document.getElementById(fileInputId);
+    const fileNameEl = document.getElementById(fileNameId);
+    if (!uploadArea || !fileInput) return;
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = 'var(--color-primary)'; uploadArea.style.background = 'var(--color-primary-50)'; });
+    uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = ''; uploadArea.style.background = ''; });
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = ''; uploadArea.style.background = '';
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        fileInput.dispatchEvent(new Event('change'));
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('File is too large. Maximum size is 10MB.', 'error');
+          fileInput.value = '';
+          return;
+        }
+        if (fileNameEl) {
+          fileNameEl.textContent = '✓ ' + file.name;
+          fileNameEl.style.display = 'block';
+        }
+      }
+    });
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  STEP 1 — Plan Selection
+  // ══════════════════════════════════════════════════════════
   function renderStep1() {
     area.innerHTML = `
-      <form id="step1Form" class="order-form">
-        <h2 class="form-title">Application Form</h2>
-        <p class="form-subtitle">Please enter your details accurately. Your ARC and Bank Account must be strictly under the same name.</p>
-        
-        <div class="form-grid">
-          <!-- ISP & Plan -->
-          <div class="form-group full-width">
-            <label>Preferred ISP</label>
-            <select id="ispSelect" name="isp" required class="form-control">
+      ${renderStepProgress(1)}
+      <div class="step-card">
+        <div class="step-card-header">
+          <h2>Step 1 — Select Your Plan</h2>
+          <p>Choose your internet service provider and plan. All plans include WiFi router.</p>
+        </div>
+        <div class="step-card-body">
+          <div class="form-group">
+            <label class="form-label">Preferred ISP <span class="required">*</span></label>
+            <select id="ispSelect" class="form-select" required>
               <option value="">Select an Internet Service Provider</option>
               <option value="KT">KT</option>
               <option value="SK Broadband">SK Broadband</option>
@@ -221,278 +286,500 @@ function initApplyPage() {
             </select>
           </div>
 
-          <div class="form-group full-width" id="planGroup" style="display: none;">
-            <label>Selected Plan</label>
-            <select id="planSelect" name="planId" required class="form-control">
+          <div class="form-group" id="planGroup" style="display: none;">
+            <label class="form-label">Selected Plan <span class="required">*</span></label>
+            <select id="planSelect" class="form-select" required>
               <!-- Populated dynamically -->
             </select>
           </div>
 
-          <!-- Add WiFi Router -->
-          <div class="form-group full-width" id="wifiGroup" style="display: none;">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-              <input type="checkbox" id="addWifi" name="addWifi" style="width: auto;">
-              Add WiFi Router (+₩1,100/mo)
-            </label>
-          </div>
-
-          <!-- Price Display -->
-          <div class="form-group full-width order-summary-box" id="priceDisplay" style="display: none; background: var(--color-bg-alt); padding: var(--space-4); border-radius: var(--radius-sm); margin-bottom: var(--space-4);">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-              <span>Monthly Fee:</span>
-              <strong id="displayMonthlyFee" style="font-size: 1.1em; color: var(--color-primary);">₩0</strong>
+          <div id="priceDisplay" style="display: none;">
+            <div class="price-display-card">
+              <div class="price-display-label">Monthly Fee (WiFi Included)</div>
+              <div class="price-display-amount" id="displayMonthlyFee">₩0</div>
+              <div style="margin-top: 8px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                Installation Fee (One-time): <strong id="displayInstallFee">₩36,300</strong>
+              </div>
             </div>
-            <div style="display: flex; justify-content: space-between;">
-              <span>Installation Fee (One-time):</span>
-              <strong id="displayInstallFee">₩36,300</strong>
-            </div>
-          </div>
-
-          <!-- Personal Details -->
-          <h3 class="form-section-title full-width">Personal Information</h3>
-          <div class="form-group">
-            <label>Full Name (Exactly as on ARC)</label>
-            <input type="text" name="customer_name" required class="form-control" placeholder="YOUR FULL NAME">
-          </div>
-          <div class="form-group">
-            <label>Nationality</label>
-            <input type="text" name="nationality" required class="form-control" placeholder="e.g. USA">
-          </div>
-          <div class="form-group">
-            <label>Alien Registration Card (ARC) Number</label>
-            <input type="text" name="arc_number" required class="form-control" placeholder="000000-0000000">
-          </div>
-          <div class="form-group">
-            <label>Korean Phone Number</label>
-            <input type="tel" name="phone" required class="form-control" placeholder="010-XXXX-XXXX">
-          </div>
-          <div class="form-group">
-            <label>Korean Bank Account Number</label>
-            <input type="text" name="bank_info" required class="form-control" placeholder="Bank Name & Number">
-          </div>
-          <div class="form-group full-width">
-            <label>Upload ARC Picture (Front)</label>
-            <input type="file" name="arc_file" required class="form-control" accept="image/*">
-          </div>
-
-          <!-- Installation Details -->
-          <h3 class="form-section-title full-width">Installation Details</h3>
-          <div class="form-group full-width">
-            <label>Installation Address</label>
-            <input type="text" name="address" required class="form-control" placeholder="Full address including unit/apartment number">
-          </div>
-          <div class="form-group">
-            <label>Preferred Installation Date</label>
-            <input type="date" name="install_date" required class="form-control">
-          </div>
-          <div class="form-group full-width">
-            <label>Additional Notes (Optional)</label>
-            <textarea name="notes" class="form-control" rows="3" placeholder="Any special instructions..."></textarea>
-          </div>
-          
-          <div class="form-group full-width">
-            <label class="terms-label" style="display: flex; align-items: flex-start; gap: var(--space-2); cursor: pointer; margin-top: var(--space-4);">
-              <input type="checkbox" required name="agree" style="margin-top: 4px;">
-              <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.5;">
-                I confirm that I have read the contract terms, and I understand that an early termination fee will be applied if I cancel within the mandatory period. My ARC and Bank Account numbers are completely accurate.
-              </span>
-            </label>
-          </div>
-
-          <div class="form-group full-width form-actions" style="margin-top: var(--space-6);">
-            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Review Application</button>
           </div>
         </div>
-      </form>
+        <div class="step-actions">
+          <div></div>
+          <button type="button" id="btnStep1Next" class="btn btn-primary btn-lg" disabled>Next Step →</button>
+        </div>
+      </div>
     `;
 
     const ispSelect = document.getElementById('ispSelect');
     const planSelect = document.getElementById('planSelect');
     const planGroup = document.getElementById('planGroup');
-    const wifiGroup = document.getElementById('wifiGroup');
-    const addWifi = document.getElementById('addWifi');
     const priceDisplay = document.getElementById('priceDisplay');
     const displayMonthlyFee = document.getElementById('displayMonthlyFee');
-    const displayInstallFee = document.getElementById('displayInstallFee');
+    const btnNext = document.getElementById('btnStep1Next');
 
     function updatePriceDisplay() {
-      const selectedPlanIdLocal = planSelect.value;
-      if (!selectedPlanIdLocal) {
+      const planId = planSelect.value;
+      if (!planId) {
         priceDisplay.style.display = 'none';
+        btnNext.disabled = true;
         return;
       }
-      const plan = PLANS.find(p => p.id === selectedPlanIdLocal);
+      const plan = PLANS.find(p => p.id === planId);
       if (!plan) return;
-
-      let baseMonthly = parseInt(plan.monthlyFee.replace(/,/g, ''), 10);
-      if (addWifi.checked) baseMonthly += 1100;
-      
-      displayMonthlyFee.textContent = '₩' + baseMonthly.toLocaleString();
-      displayInstallFee.textContent = '₩' + plan.installationFee;
+      const fee = parseInt(plan.monthlyFee.replace(/,/g, ''), 10);
+      displayMonthlyFee.textContent = '₩' + fee.toLocaleString() + '/mo';
       priceDisplay.style.display = 'block';
+      btnNext.disabled = false;
     }
 
     ispSelect.addEventListener('change', () => {
       const isp = ispSelect.value;
       if (!isp) {
         planGroup.style.display = 'none';
-        wifiGroup.style.display = 'none';
         priceDisplay.style.display = 'none';
+        btnNext.disabled = true;
         return;
       }
-      
       const filtered = PLANS.filter(p => p.provider === isp);
-      planSelect.innerHTML = '<option value="">Choose a plan...</option>' + 
+      planSelect.innerHTML = '<option value="">Choose a plan...</option>' +
         filtered.map(p => `
           <option value="${p.id}">
-            ${p.speed} ${p.type === 'internet' ? 'Internet Only' : '+ ' + p.tvTier + ' TV'} — ₩${p.monthlyFee}/mo
+            ${p.speed} ${p.type === 'internet' ? 'Internet Only' : '+ ' + p.tvTier + ' TV'} + WiFi — ₩${p.monthlyFee}/mo
           </option>`).join('');
-      
       planGroup.style.display = 'block';
-      wifiGroup.style.display = 'block';
       updatePriceDisplay();
     });
 
     planSelect.addEventListener('change', updatePriceDisplay);
-    addWifi.addEventListener('change', updatePriceDisplay);
 
+    // Pre-select from URL params
     if (selectedIsp && selectedPlanId) {
       ispSelect.value = selectedIsp;
       ispSelect.dispatchEvent(new Event('change'));
       planSelect.value = selectedPlanId;
       planSelect.dispatchEvent(new Event('change'));
+    } else if (formState.isp) {
+      ispSelect.value = formState.isp;
+      ispSelect.dispatchEvent(new Event('change'));
+      if (formState.planId) {
+        planSelect.value = formState.planId;
+        planSelect.dispatchEvent(new Event('change'));
+      }
     }
 
-    const lang = document.documentElement.lang || 'en';
-    const ERRORS = {
-      en: { arc: 'Please enter a valid ARC number (e.g. 000000-0000000).', phone: 'Please enter a valid Korean phone number (e.g. 010-1234-5678).', bank: 'Please enter a valid bank name and account number.', plan: 'Please select a valid plan.', submit: 'Failed to submit application. Please try again.', network: 'Network error. Please try again.' },
-      kr: { arc: '올바른 외국인 등록번호를 입력해주세요 (예: 000000-0000000).', phone: '올바른 한국 휴대전화 번호를 입력해주세요 (예: 010-1234-5678).', bank: '올바른 은행명과 계좌번호를 입력해주세요.', plan: '유효한 요금제를 선택해주세요.', submit: '신청서 제출에 실패했습니다. 다시 시도해주세요.', network: '네트워크 오류가 발생했습니다. 다시 시도해주세요.' },
-      th: { arc: 'โปรดระบุหมายเลข ARC ที่ถูกต้อง (เช่น 000000-0000000)', phone: 'โปรดระบุเบอร์โทรศัพท์เกาหลีที่ถูกต้อง (เช่น 010-1234-5678)', bank: 'โปรดระบุชื่อธนาคารและหมายเลขบัญชีที่ถูกต้อง', plan: 'โปรดเลือกแพ็กเกจที่ถูกต้อง', submit: 'ไม่สามารถส่งใบสมัครได้ โปรดลองอีกครั้ง', network: 'เกิดข้อผิดพลาดของเครือข่าย โปรดลองอีกครั้ง' },
-      vi: { arc: 'Vui lòng nhập số thẻ ARC hợp lệ (ví dụ: 000000-0000000).', phone: 'Vui lòng nhập số điện thoại Hàn Quốc hợp lệ (ví dụ: 010-1234-5678).', bank: 'Vui lòng nhập tên ngân hàng và số tài khoản hợp lệ.', plan: 'Vui lòng chọn một gói cước hợp lệ.', submit: 'Không thể gửi đơn đăng ký. Vui lòng thử lại.', network: 'Lỗi mạng. Vui lòng thử lại.' },
-      cn: { arc: '请输入有效的外国人登陆证号码 (例如: 000000-0000000)。', phone: '请输入有效的韩国手机号码 (例如: 010-1234-5678)。', bank: '请输入有效的银行名称和账号。', plan: '请选择有效的套餐。', submit: '申请提交失败。请重试。', network: '网络错误。请重试。' },
-      ar: { arc: 'يرجى إدخال رقم تسجيل أجنبي (ARC) صحيح (مثال: 000000-0000000).', phone: 'يرجى إدخال رقم هاتف كوري صحيح (مثال: 010-1234-5678).', bank: 'يرجى إدخال اسم بنك ورقم حساب صحيحين.', plan: 'يرجى تحديد باقة صحيحة.', submit: 'فشل في إرسال الطلب. يرجى المحاولة مرة أخرى.', network: 'خطأ في الشبكة. يرجى المحاولة مرة أخرى.' }
-    };
-    const t = (key) => (ERRORS[lang] || ERRORS['en'])[key];
-
-    document.getElementById('step1Form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      
-      const arc = fd.get('arc_number');
-      if (!/^d{6}-?d{7}$/.test(arc)) {
-        showToast(t('arc'), 'error');
+    btnNext.addEventListener('click', () => {
+      if (!planSelect.value) {
+        showToast('Please select a plan first.', 'error');
         return;
       }
-
-      const phone = fd.get('phone');
-      if (!/^010-?d{3,4}-?d{4}$/.test(phone)) {
-        showToast(t('phone'), 'error');
-        return;
-      }
-
-      const bank = fd.get('bank_info');
-      if (bank.trim().length < 5) {
-        showToast(t('bank'), 'error');
-        return;
-      }
-
-      const planId = fd.get('planId');
-      const planInfo = PLANS.find(p => p.id === planId);
-      
-      if (!planInfo) {
-        showToast(t('plan'), 'error');
-        return;
-      }
-
-      let baseMonthly = parseInt(planInfo.monthlyFee.replace(/,/g, ''), 10);
-      const isWifiAdded = fd.get('addWifi') ? 'Yes' : 'No';
-      if (isWifiAdded === 'Yes') baseMonthly += 1100;
-
-      fd.append('plan_name', planInfo.type === 'internet' ? 'Internet Only' : 'Internet + ' + planInfo.tvTier + ' TV');
-      fd.append('speed', planInfo.speed);
-      fd.append('tv_tier', planInfo.type === 'bundle' ? planInfo.tvTier : '');
-      fd.append('installation_fee', planInfo.installationFee);
-      fd.append('monthly_fee', baseMonthly.toLocaleString());
-      fd.append('wifi_router', isWifiAdded);
-
-      renderStep2(fd);
+      formState.isp = ispSelect.value;
+      formState.planId = planSelect.value;
+      formState.plan = PLANS.find(p => p.id === planSelect.value);
+      renderStep2();
     });
   }
 
-  function renderStep2(formDataObj) {
+  // ══════════════════════════════════════════════════════════
+  //  STEP 2 — Customer Information
+  // ══════════════════════════════════════════════════════════
+  function renderStep2() {
+    // Calculate min date (2 business days from today)
+    const today = new Date();
+    let minDate = new Date(today);
+    let businessDays = 0;
+    while (businessDays < 2) {
+      minDate.setDate(minDate.getDate() + 1);
+      const day = minDate.getDay();
+      if (day !== 0 && day !== 6) businessDays++;
+    }
+    const minDateStr = minDate.toISOString().split('T')[0];
+
     area.innerHTML = `
-      <div class="review-box">
-        <h2 class="form-title" style="margin-bottom: var(--space-6);">Review Details</h2>
-        
-        <div class="summary-section">
-          <h3 style="margin-bottom: var(--space-4); color: var(--color-primary); border-bottom: 2px solid var(--color-border); padding-bottom: 8px;">Application Summary</h3>
-          <ul class="summary-list">
-            <li><strong>ISP:</strong> ${formDataObj.get('isp')}</li>
-            <li><strong>Plan:</strong> ${formDataObj.get('plan_name')} (${formDataObj.get('speed')})</li>
-            <li><strong>WiFi Router Added:</strong> ${formDataObj.get('wifi_router')}</li>
-            <li><strong>Monthly Fee:</strong> ₩${formDataObj.get('monthly_fee')}</li>
-            <li><strong>Installation Fee:</strong> ₩${formDataObj.get('installation_fee')}</li>
-            <li><strong>Name:</strong> ${formDataObj.get('customer_name')}</li>
-            <li><strong>Nationality:</strong> ${formDataObj.get('nationality')}</li>
-            <li><strong>ARC Number:</strong> ${formDataObj.get('arc_number')}</li>
-            <li><strong>Phone:</strong> ${formDataObj.get('phone')}</li>
-            <li><strong>Address:</strong> ${formDataObj.get('address')}</li>
-            <li><strong>Install Date:</strong> ${formDataObj.get('install_date')}</li>
-            <li><strong>Bank Info:</strong> ${formDataObj.get('bank_info')}</li>
-            <li><strong>Notes:</strong> ${formDataObj.get('notes') || 'None'}</li>
-          </ul>
+      ${renderStepProgress(2)}
+      <div class="step-card">
+        <div class="step-card-header">
+          <h2>Step 2 — Customer Information</h2>
+          <p>Please enter your details accurately. Fields marked with * are required.</p>
         </div>
-        
-        <div class="form-actions" style="margin-top: var(--space-6); display: flex; gap: var(--space-4);">
-          <button id="btnBack" class="btn btn-secondary btn-lg" style="flex:1;">Edit Details</button>
-          <button id="btnConfirm" class="btn btn-primary btn-lg" style="flex:2;">Confirm & Submit</button>
+        <form id="customerForm" class="step-card-body" novalidate>
+
+          <div class="form-group">
+            <label class="form-label">Full Name <span class="required">*</span></label>
+            <input type="text" id="fullName" class="form-input" required placeholder="YOUR FULL NAME" value="${formState.fullName || ''}">
+            <span class="form-hint">Exactly as shown on your ARC</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nationality <span class="required">*</span></label>
+            <input type="text" id="nationality" class="form-input" required placeholder="e.g. USA, Vietnam, Thailand..." value="${formState.nationality || ''}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ARC Number <span class="required">*</span></label>
+            <input type="text" id="arcNumber" class="form-input" required placeholder="000000-0000000" value="${formState.arcNumber || ''}">
+            <span class="form-hint">Format: 000000-0000000</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Korean Phone Number <span class="required">*</span></label>
+            <input type="tel" id="phoneNumber" class="form-input" required placeholder="010-XXXX-XXXX" value="${formState.phone || ''}">
+            <span class="form-hint">Must be a 010 number under your own name</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Installation Address <span class="required">*</span></label>
+            <input type="text" id="installAddress" class="form-input" required placeholder="Full address including unit/apartment number" value="${formState.address || ''}">
+            <span class="form-hint">Full address including unit/apartment number</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Preferred Installation Date <span class="required">*</span></label>
+            <input type="date" id="installDate" class="form-input" required min="${minDateStr}" value="${formState.installDate || ''}">
+            <span class="form-hint">Earliest available is 2 business days from today</span>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="form-group">
+            <label class="form-label">Payment Method <span class="required">*</span></label>
+            <div style="display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2);">
+              <label class="payment-option" style="display: flex; align-items: center; gap: var(--space-3); cursor: pointer; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-sm); transition: var(--transition-fast);">
+                <input type="radio" name="paymentMethod" value="bank" style="width: auto; accent-color: var(--color-primary);" ${formState.paymentMethod === 'bank' ? 'checked' : ''}>
+                <span style="font-weight: 500;">🏦 Bank Account (자동이체)</span>
+              </label>
+              <label class="payment-option" style="display: flex; align-items: center; gap: var(--space-3); cursor: pointer; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-sm); transition: var(--transition-fast);">
+                <input type="radio" name="paymentMethod" value="card" style="width: auto; accent-color: var(--color-primary);" ${formState.paymentMethod === 'card' ? 'checked' : ''}>
+                <span style="font-weight: 500;">💳 Credit / Debit Card</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Bank Account Fields -->
+          <div id="bankFields" style="display: none; display: flex; flex-direction: column; gap: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Bank Name <span class="required">*</span></label>
+              <input type="text" id="bankName" class="form-input" placeholder="e.g. KB Kookmin, Shinhan, Woori..." value="${formState.bankName || ''}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Account Number <span class="required">*</span></label>
+              <input type="text" id="bankAccountNumber" class="form-input" placeholder="Your bank account number" value="${formState.bankAccountNumber || ''}">
+              <span class="form-hint">Must be under your own name</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bank Account Book Photo <span class="required">*</span></label>
+              <div class="form-file-upload" id="bankbookUpload">
+                <input type="file" id="bankbookFile" accept=".jpg,.jpeg,.png,.pdf">
+                <div class="upload-icon">📄</div>
+                <p>Click to upload or drag and drop</p>
+                <div class="file-types">Accepted: JPG, PNG, PDF — max 10MB</div>
+              </div>
+              <span class="form-hint">Please upload a photo or scan of your bankbook showing your name and account number.</span>
+              <div id="bankbookFileName" class="arc-file-name" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- Card Fields -->
+          <div id="cardFields" style="display: none; display: flex; flex-direction: column; gap: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Card Number (Last 4 Digits) <span class="required">*</span></label>
+              <input type="text" id="cardLast4" class="form-input" placeholder="XXXX" maxlength="4" pattern="[0-9]{4}" value="${formState.cardLast4 || ''}">
+              <span class="form-hint">For reference only</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Card Front Photo <span class="required">*</span></label>
+              <div class="form-file-upload" id="cardUpload">
+                <input type="file" id="cardFile" accept=".jpg,.jpeg,.png,.pdf">
+                <div class="upload-icon">💳</div>
+                <p>Click to upload or drag and drop</p>
+                <div class="file-types">Accepted: JPG, PNG, PDF — max 10MB</div>
+              </div>
+              <span class="form-hint">Please upload a clear photo of the front of your card. Make sure your name is visible.</span>
+              <div id="cardFileName" class="arc-file-name" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- ARC Photo -->
+          <div class="form-group">
+            <label class="form-label">ARC Photo (Front) <span class="required">*</span></label>
+            <div class="form-file-upload" id="arcUpload">
+              <input type="file" id="arcFile" accept=".jpg,.jpeg,.png,.pdf">
+              <div class="upload-icon">🪪</div>
+              <p>Click to upload or drag and drop</p>
+              <div class="file-types">Accepted: JPG, JPEG, PNG, PDF — max 10MB</div>
+            </div>
+            <span class="form-hint">Upload a photo or scan of your Alien Registration Card.</span>
+            <div id="arcFileName" class="arc-file-name" style="display:none;"></div>
+          </div>
+
+          <!-- Additional Notes -->
+          <div class="form-group">
+            <label class="form-label">Additional Notes <span style="color: var(--color-text-muted);">(Optional)</span></label>
+            <textarea id="additionalNotes" class="form-textarea" rows="3" placeholder="Any special instructions or requests...">${formState.notes || ''}</textarea>
+          </div>
+
+          <!-- Confirmation -->
+          <div class="confirm-checkbox-area">
+            <label class="confirm-label">
+              <input type="checkbox" id="confirmCheck" required>
+              <span>I confirm that I have read the contract terms and understand that an early termination fee applies if I cancel before the contract end date. All submitted information is accurate.</span>
+            </label>
+          </div>
+        </form>
+        <div class="step-actions">
+          <button type="button" id="btnStep2Back" class="btn btn-secondary btn-lg">← Back</button>
+          <button type="button" id="btnStep2Next" class="btn btn-primary btn-lg">Review Application →</button>
         </div>
       </div>
     `;
 
-    document.getElementById('btnBack').addEventListener('click', () => {
-      area.innerHTML = '';
-      initApplyPage();
+    // Toggle payment fields
+    const bankFields = document.getElementById('bankFields');
+    const cardFields = document.getElementById('cardFields');
+
+    function showPaymentFields(method) {
+      bankFields.style.display = method === 'bank' ? 'flex' : 'none';
+      cardFields.style.display = method === 'card' ? 'flex' : 'none';
+      // Toggle required
+      document.getElementById('bankName').required = method === 'bank';
+      document.getElementById('bankAccountNumber').required = method === 'bank';
+      document.getElementById('cardLast4').required = method === 'card';
+      // Highlight selected
+      document.querySelectorAll('.payment-option').forEach(opt => {
+        const radio = opt.querySelector('input[type="radio"]');
+        opt.style.borderColor = radio.checked ? 'var(--color-primary)' : 'var(--color-border)';
+        opt.style.background = radio.checked ? 'var(--color-primary-50)' : 'transparent';
+      });
+    }
+
+    // Initially hide both
+    bankFields.style.display = 'none';
+    cardFields.style.display = 'none';
+
+    document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+      radio.addEventListener('change', () => showPaymentFields(radio.value));
     });
 
-    document.getElementById('btnConfirm').addEventListener('click', async () => {
-      const btn = document.getElementById('btnConfirm');
+    // Restore state if going back
+    if (formState.paymentMethod) {
+      showPaymentFields(formState.paymentMethod);
+    }
+
+    // File uploads
+    setupFileUpload('arcUpload', 'arcFile', 'arcFileName');
+    setupFileUpload('bankbookUpload', 'bankbookFile', 'bankbookFileName');
+    setupFileUpload('cardUpload', 'cardFile', 'cardFileName');
+
+    // Back button
+    document.getElementById('btnStep2Back').addEventListener('click', () => {
+      // Save current state before going back
+      formState.fullName = document.getElementById('fullName').value;
+      formState.nationality = document.getElementById('nationality').value;
+      formState.arcNumber = document.getElementById('arcNumber').value;
+      formState.phone = document.getElementById('phoneNumber').value;
+      formState.address = document.getElementById('installAddress').value;
+      formState.installDate = document.getElementById('installDate').value;
+      formState.notes = document.getElementById('additionalNotes').value;
+      const pm = document.querySelector('input[name="paymentMethod"]:checked');
+      if (pm) formState.paymentMethod = pm.value;
+      if (formState.paymentMethod === 'bank') {
+        formState.bankName = document.getElementById('bankName').value;
+        formState.bankAccountNumber = document.getElementById('bankAccountNumber').value;
+      } else if (formState.paymentMethod === 'card') {
+        formState.cardLast4 = document.getElementById('cardLast4').value;
+      }
+      renderStep1();
+    });
+
+    // Next button → validate & go to review
+    document.getElementById('btnStep2Next').addEventListener('click', () => {
+      const fullName = document.getElementById('fullName').value.trim();
+      const nationality = document.getElementById('nationality').value.trim();
+      const arcNumber = document.getElementById('arcNumber').value.trim();
+      const phone = document.getElementById('phoneNumber').value.trim();
+      const address = document.getElementById('installAddress').value.trim();
+      const installDate = document.getElementById('installDate').value;
+      const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
+      const confirmCheck = document.getElementById('confirmCheck').checked;
+
+      if (!fullName) { showToast('Please enter your full name.', 'error'); return; }
+      if (!nationality) { showToast('Please enter your nationality.', 'error'); return; }
+      if (!/^\d{6}-?\d{7}$/.test(arcNumber)) { showToast('Please enter a valid ARC number (e.g. 000000-0000000).', 'error'); return; }
+      if (!/^010-?\d{3,4}-?\d{4}$/.test(phone)) { showToast('Please enter a valid Korean phone number (e.g. 010-1234-5678).', 'error'); return; }
+      if (!address) { showToast('Please enter your installation address.', 'error'); return; }
+      if (!installDate) { showToast('Please select a preferred installation date.', 'error'); return; }
+      if (!paymentMethod) { showToast('Please select a payment method.', 'error'); return; }
+
+      const pm = paymentMethod.value;
+      if (pm === 'bank') {
+        const bankName = document.getElementById('bankName').value.trim();
+        const bankAcct = document.getElementById('bankAccountNumber').value.trim();
+        const bankbookFile = document.getElementById('bankbookFile').files[0];
+        if (!bankName) { showToast('Please enter the bank name.', 'error'); return; }
+        if (!bankAcct) { showToast('Please enter the account number.', 'error'); return; }
+        if (!bankbookFile) { showToast('Please upload your bank account book photo.', 'error'); return; }
+        formState.bankName = bankName;
+        formState.bankAccountNumber = bankAcct;
+        formState.bankbookFile = bankbookFile;
+      } else {
+        const cardLast4 = document.getElementById('cardLast4').value.trim();
+        const cardFile = document.getElementById('cardFile').files[0];
+        if (!cardLast4 || cardLast4.length !== 4) { showToast('Please enter the last 4 digits of your card.', 'error'); return; }
+        if (!cardFile) { showToast('Please upload a photo of your card.', 'error'); return; }
+        formState.cardLast4 = cardLast4;
+        formState.cardFile = cardFile;
+      }
+
+      const arcFile = document.getElementById('arcFile').files[0];
+      if (!arcFile) { showToast('Please upload your ARC photo.', 'error'); return; }
+      if (!confirmCheck) { showToast('Please confirm the terms before proceeding.', 'error'); return; }
+
+      formState.fullName = fullName;
+      formState.nationality = nationality;
+      formState.arcNumber = arcNumber;
+      formState.phone = phone;
+      formState.address = address;
+      formState.installDate = installDate;
+      formState.paymentMethod = pm;
+      formState.arcFile = arcFile;
+      formState.notes = document.getElementById('additionalNotes').value;
+
+      renderStep3();
+    });
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  STEP 3 — Review & Submit
+  // ══════════════════════════════════════════════════════════
+  function renderStep3() {
+    const plan = formState.plan;
+    const fee = parseInt(plan.monthlyFee.replace(/,/g, ''), 10);
+    const planLabel = plan.type === 'internet' ? 'Internet Only + WiFi' : plan.tvTier + ' TV + WiFi';
+
+    area.innerHTML = `
+      ${renderStepProgress(3)}
+      <div class="step-card">
+        <div class="step-card-header">
+          <h2>Step 3 — Review Your Application</h2>
+          <p>Please verify all information below before submitting.</p>
+        </div>
+        <div class="step-card-body">
+          <div class="review-section">
+            <h3>📶 Plan Details</h3>
+            <div class="review-grid">
+              <div class="review-row"><span class="review-label">ISP</span><span class="review-value">${formState.isp}</span></div>
+              <div class="review-row"><span class="review-label">Plan</span><span class="review-value">${plan.speed} — ${planLabel}</span></div>
+              <div class="review-row"><span class="review-label">Monthly Fee</span><span class="review-value" style="color: var(--color-primary); font-size: 1.1em;">₩${fee.toLocaleString()}/mo</span></div>
+              <div class="review-row"><span class="review-label">Installation Fee</span><span class="review-value">₩${plan.installationFee} (one-time)</span></div>
+            </div>
+          </div>
+
+          <div class="review-section">
+            <h3>👤 Customer Information</h3>
+            <div class="review-grid">
+              <div class="review-row"><span class="review-label">Full Name</span><span class="review-value">${formState.fullName}</span></div>
+              <div class="review-row"><span class="review-label">Nationality</span><span class="review-value">${formState.nationality}</span></div>
+              <div class="review-row"><span class="review-label">ARC Number</span><span class="review-value">${formState.arcNumber}</span></div>
+              <div class="review-row"><span class="review-label">Phone</span><span class="review-value">${formState.phone}</span></div>
+              <div class="review-row"><span class="review-label">Address</span><span class="review-value">${formState.address}</span></div>
+              <div class="review-row"><span class="review-label">Install Date</span><span class="review-value">${formState.installDate}</span></div>
+              <div class="review-row"><span class="review-label">Payment</span><span class="review-value">${formState.paymentMethod === 'bank' ? '🏦 Bank Account (자동이체)' : '💳 Credit / Debit Card'}</span></div>
+              ${formState.paymentMethod === 'bank' ? `
+                <div class="review-row"><span class="review-label">Bank Name</span><span class="review-value">${formState.bankName}</span></div>
+                <div class="review-row"><span class="review-label">Account Number</span><span class="review-value">${formState.bankAccountNumber}</span></div>
+                <div class="review-row"><span class="review-label">Bankbook Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.bankbookFile?.name || 'Uploaded'}</span></div>
+              ` : `
+                <div class="review-row"><span class="review-label">Card (Last 4)</span><span class="review-value">**** ${formState.cardLast4}</span></div>
+                <div class="review-row"><span class="review-label">Card Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.cardFile?.name || 'Uploaded'}</span></div>
+              `}
+              <div class="review-row"><span class="review-label">ARC Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.arcFile?.name || 'Uploaded'}</span></div>
+              <div class="review-row"><span class="review-label">Notes</span><span class="review-value">${formState.notes || 'None'}</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="step-actions">
+          <button type="button" id="btnStep3Back" class="btn btn-secondary btn-lg">← Edit Details</button>
+          <button type="button" id="btnConfirmSubmit" class="btn btn-primary btn-lg">Confirm & Submit ✓</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnStep3Back').addEventListener('click', () => {
+      renderStep2();
+    });
+
+    document.getElementById('btnConfirmSubmit').addEventListener('click', async () => {
+      const btn = document.getElementById('btnConfirmSubmit');
       btn.textContent = 'Submitting...';
       btn.disabled = true;
+
+      const fd = new FormData();
+      const plan = formState.plan;
+      const planLabel = plan.type === 'internet' ? 'Internet Only + WiFi' : plan.tvTier + ' TV + WiFi';
+
+      fd.append('isp', formState.isp);
+      fd.append('plan_name', planLabel);
+      fd.append('speed', plan.speed);
+      fd.append('tv_tier', plan.type === 'bundle' ? plan.tvTier : '');
+      fd.append('monthly_fee', plan.monthlyFee);
+      fd.append('installation_fee', plan.installationFee);
+      fd.append('wifi_router', 'Included');
+      fd.append('customer_name', formState.fullName);
+      fd.append('nationality', formState.nationality);
+      fd.append('arc_number', formState.arcNumber);
+      fd.append('phone', formState.phone);
+      fd.append('address', formState.address);
+      fd.append('install_date', formState.installDate);
+      fd.append('payment_method', formState.paymentMethod);
+      fd.append('notes', formState.notes || '');
+
+      if (formState.paymentMethod === 'bank') {
+        fd.append('bank_name', formState.bankName);
+        fd.append('bank_account_number', formState.bankAccountNumber);
+        fd.append('bank_info', formState.bankName + ' — ' + formState.bankAccountNumber);
+        if (formState.bankbookFile) fd.append('bankbook_file', formState.bankbookFile);
+      } else {
+        fd.append('card_last4', formState.cardLast4);
+        fd.append('bank_info', 'Card **** ' + formState.cardLast4);
+        if (formState.cardFile) fd.append('card_file', formState.cardFile);
+      }
+
+      if (formState.arcFile) fd.append('arc_file', formState.arcFile);
 
       try {
         const res = await fetch('/api/orders', {
           method: 'POST',
-          body: formDataObj
+          body: fd
         });
         const data = await res.json();
         if (data.success) {
           renderSuccess(data.orderId);
         } else {
-          showToast(t('submit'), 'error');
-          btn.textContent = 'Confirm & Submit';
+          showToast('Failed to submit application. Please try again.', 'error');
+          btn.textContent = 'Confirm & Submit ✓';
           btn.disabled = false;
         }
       } catch (err) {
-        showToast(t('network'), 'error');
-        btn.textContent = 'Confirm & Submit';
+        showToast('Network error. Please try again.', 'error');
+        btn.textContent = 'Confirm & Submit ✓';
         btn.disabled = false;
       }
     });
   }
 
+  // ══════════════════════════════════════════════════════════
+  //  SUCCESS
+  // ══════════════════════════════════════════════════════════
   function renderSuccess(orderId) {
     area.innerHTML = `
-      <div class="success-box text-center" style="padding: var(--space-10) var(--space-4);">
-        <div style="font-size: 64px; margin-bottom: var(--space-4);">✅</div>
-        <h2 style="font-size: var(--font-size-2xl); color: var(--color-primary); margin-bottom: var(--space-2);">Application Received!</h2>
-        <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary); margin-bottom: var(--space-6);">
-          Your order ID is: <strong>${orderId}</strong>
+      <div class="success-message">
+        <div class="success-icon">✅</div>
+        <h2>Application Received!</h2>
+        <p style="font-size: var(--font-size-lg); margin-bottom: var(--space-4);">
+          Your order ID is: <strong style="color: var(--color-primary);">${orderId}</strong>
         </p>
-        <p style="margin-bottom: var(--space-6);">
-          Thank you for applying. We will review your application and contact you via phone or message shortly to confirm your installation schedule.
-        </p>
-        <a href="index.html" class="btn btn-primary">Return to Homepage</a>
+        <p>Thank you for applying. We will review your application and contact you via phone or message shortly to confirm your installation schedule.</p>
+        <div style="margin-top: var(--space-8);">
+          <a href="index.html" class="btn btn-primary btn-lg">Return to Homepage</a>
+        </div>
       </div>
     `;
   }
