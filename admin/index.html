@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConnectEase Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-dashboard { padding: var(--space-6); background: var(--color-bg-alt); min-height: 100vh; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); background: white; padding: var(--space-4); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+    .admin-table-container { background: white; border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow-sm); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--color-border-light); }
+    th { background: var(--color-bg); font-weight: 600; color: var(--color-text-muted); }
+    .status-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .status-pending { background: #fef08a; color: #854d0e; }
+    .status-processing { background: #bfdbfe; color: #1e40af; }
+    .status-completed { background: #bbf7d0; color: #166534; }
+    .status-cancelled { background: #fecaca; color: #991b1b; }
+    .action-btn { cursor: pointer; padding: 4px 8px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 4px; font-size: 12px; margin-right: 4px; }
+    .action-btn:hover { background: var(--color-border-light); }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal.active { display: flex; }
+    .modal-content { background: white; padding: var(--space-6); border-radius: var(--radius-md); width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+    .modal-close { float: right; cursor: pointer; font-size: 24px; line-height: 1; }
+  </style>
+</head>
+<body class="admin-dashboard">
+
+  <div class="admin-header">
+    <div>
+      <h1 style="color: var(--color-primary); font-family: var(--font-display); font-size: var(--font-size-xl); font-weight: 800;">ConnectEase Korea Admin</h1>
+      <p style="font-size: var(--font-size-sm); color: var(--color-text-muted);">Internet Service Subscriptions</p>
+    </div>
+    <div>
+      <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-actions" style="margin-bottom: var(--space-4); display: flex; gap: var(--space-4);">
+    <button id="refreshBtn" class="btn btn-primary btn-sm">Refresh Orders</button>
+    <button id="deleteAllBtn" class="btn btn-secondary btn-sm" style="color: var(--color-error); border-color: var(--color-error);">Delete All Operations</button>
+  </div>
+
+  <div class="admin-table-container">
+    <table id="ordersTable">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Date</th>
+          <th>Customer</th>
+          <th>ISP</th>
+          <th>Plan</th>
+          <th>Monthly Fee</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filled by JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal" id="editModal">
+    <div class="modal-content">
+      <span class="modal-close" id="closeModal">&times;</span>
+      <h2 style="margin-bottom: var(--space-4);">Edit Order</h2>
+      <form id="editForm" style="display: flex; flex-direction: column; gap: var(--space-3);">
+        <input type="hidden" id="editId">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+          <div>
+            <label>Status</label>
+            <select id="editStatus" class="form-control" style="padding: 8px;">
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label>Customer Name</label>
+            <input type="text" id="editName" class="form-control" style="padding: 8px;">
+          </div>
+          <div>
+            <label>ISP</label>
+            <input type="text" id="editIsp" class="form-control" style="padding: 8px;">
+          </div>
+          <div>
+            <label>Plan Name</label>
+            <input type="text" id="editPlan" class="form-control" style="padding: 8px;">
+          </div>
+          <div>
+            <label>Speed</label>
+            <input type="text" id="editSpeed" class="form-control" style="padding: 8px;">
+          </div>
+          <div>
+            <label>TV Tier</label>
+            <input type="text" id="editTvTier" class="form-control" style="padding: 8px;">
+          </div>
+          <div>
+            <label>Monthly Fee</label>
+            <input type="text" id="editMonthly" class="form-control" style="padding: 8px;">
+          </div>
+          <div>
+            <label>WiFi Router</label>
+            <input type="text" id="editWifi" class="form-control" style="padding: 8px;">
+          </div>
+        </div>
+        
+        <!-- Full info readonly display -->
+        <div style="background: var(--color-bg-alt); padding: var(--space-3); border-radius: var(--radius-sm); font-size: 13px; margin-top: 10px;">
+          <strong>Contact Info:</strong> <span id="infoContact"></span><br>
+          <strong>Address:</strong> <span id="infoAddress"></span><br>
+          <strong>Bank Info:</strong> <span id="infoBank"></span><br>
+          <strong>ARC Number:</strong> <span id="infoArc"></span><br>
+          <strong>Nationality:</strong> <span id="infoNat"></span><br>
+          <strong>ARC Image:</strong> <a href="#" id="infoArcLink" target="_blank" style="color:blue;">View Image</a>
+        </div>
+
+        <div>
+          <label>Admin Notes</label>
+          <textarea id="editNotes" class="form-control" rows="3" style="padding: 8px;"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

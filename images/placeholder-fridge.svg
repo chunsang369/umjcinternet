@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" fill="transparent"/>
+  <rect x="55" y="25" width="90" height="150" rx="8" fill="#0d4f5a" opacity="0.15"/>
+  <line x1="55" y1="80" x2="145" y2="80" stroke="#0d4f5a" opacity="0.1" stroke-width="2"/>
+  <rect x="130" y="50" width="6" height="20" rx="3" fill="#0d4f5a" opacity="0.15"/>
+  <rect x="130" y="95" width="6" height="30" rx="3" fill="#0d4f5a" opacity="0.15"/>
+  <text x="100" y="192" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#5a6b7d" opacity="0.6">Refrigerator</text>
+</svg>

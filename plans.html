@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internet Plans — ConnectEase Korea</title>
+  <meta name="description" content="Browse home internet and TV bundle plans from KT, SK Broadband, and LG U+ for foreigners in South Korea.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header class="header" id="mainHeader">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">📶</div>
+        ConnectEase Korea
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="plans.html" class="nav-link active">Plans</a>
+        <a href="index.html#how-it-works" class="nav-link">How It Works</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="tel:15339556" class="nav-phone">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          1533-9556
+        </a>
+        <div class="lang-dropdown">
+          <button class="lang-dropbtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            <span>EN</span>
+          </button>
+          <div class="lang-dropdown-content">
+            <a href="plans.html" class="active">English</a>
+            <a href="kr/plans.html">한국어</a>
+            <a href="th/plans.html">ไทย</a>
+            <a href="vi/plans.html">Tiếng Việt</a>
+            <a href="cn/plans.html">简体中文</a>
+            <a href="ar/plans.html">العربية</a>
+          </div>
+        </div>
+      </nav>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════ PLANS HERO ═══════════ -->
+  <section class="page-hero">
+    <div class="container text-center">
+      <h1 class="page-title">Find Your Perfect Plan</h1>
+      <p class="page-subtitle">Simple, transparent pricing for all internet and TV bundle options.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ PLANS GRID ═══════════ -->
+  <section class="products-page">
+    <div class="container">
+      <div class="filters-container">
+        <div class="filter-group">
+          <label>Provider</label>
+          <div class="filters-bar" id="categoryFilters">
+            <button class="filter-btn active" data-filter="all">All Providers</button>
+            <button class="filter-btn" data-filter="KT">KT</button>
+            <button class="filter-btn" data-filter="SK Broadband">SK Broadband</button>
+            <button class="filter-btn" data-filter="LG U+">LG U+</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Plan Type</label>
+          <div class="filters-bar" id="typeFilters">
+            <button class="filter-btn active" data-filter="all">All Types</button>
+            <button class="filter-btn" data-filter="internet">Internet Only</button>
+            <button class="filter-btn" data-filter="bundle">Internet + TV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="products-grid" id="productsGrid">
+        <!-- Filled by JS -->
+      </div>
+      
+      <div style="margin-top: var(--space-8); padding: var(--space-4); background: var(--color-bg-alt); border-radius: var(--radius-md); text-align: left;">
+        <h4 style="margin-bottom: var(--space-2); color: var(--color-primary);">Note:</h4>
+        <ul style="font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.6; padding-left: 20px;">
+          <li>All plans require a one-time <strong>₩36,300</strong> installation fee.</li>
+          <li>Adding a WiFi router rental costs an additional <strong>₩1,100/month</strong> on top of any plan.</li>
+          <li>Contract lengths are standard (typically 3-year commitment for maximum discounts shown above).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top: none;">
+        <span>&copy; 2026 ConnectEase Korea. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

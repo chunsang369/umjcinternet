@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" fill="transparent"/>
+  <rect x="45" y="25" width="110" height="150" rx="10" fill="#0d4f5a" opacity="0.15"/>
+  <rect x="55" y="35" width="90" height="25" rx="4" fill="#0d4f5a" opacity="0.08"/>
+  <circle cx="100" cy="110" r="35" fill="#0d4f5a" opacity="0.1"/>
+  <circle cx="100" cy="110" r="25" fill="#00c9a7" opacity="0.15"/>
+  <circle cx="100" cy="110" r="10" fill="#00c9a7" opacity="0.25"/>
+  <text x="100" y="192" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#5a6b7d" opacity="0.6">Washing Machine</text>
+</svg>

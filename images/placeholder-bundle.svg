@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" fill="transparent"/>
+  <rect x="20" y="50" width="50" height="80" rx="6" fill="#0d4f5a" opacity="0.12"/>
+  <rect x="80" y="40" width="40" height="100" rx="6" fill="#0d4f5a" opacity="0.15"/>
+  <rect x="130" y="55" width="50" height="70" rx="6" fill="#0d4f5a" opacity="0.1"/>
+  <rect x="55" y="135" width="90" height="20" rx="4" fill="#00c9a7" opacity="0.2"/>
+  <text x="100" y="190" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#5a6b7d" opacity="0.6">Bundle Pack</text>
+</svg>
