@@ -96,14 +96,14 @@ function renderPlanCard(plan) {
   
   // TASK 5: ⭐ Popular Highlight (Fancy Center Top)
   const isPopular = plan.speed === '500Mbps' && (plan.type === 'internet' || (plan.type === 'bundle' && plan.tvTier === 'Economy'));
-  const popularBadge = isPopular ? `<div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #0d4f5a 0%, #00c9a7 100%); color: white; padding: 4px 18px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 12px rgba(0, 201, 167, 0.4); border: 2px solid white; z-index: 10; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px;">⭐ Popular</div>` : '';
-  const cardStyle = isPopular ? `border: 2px solid var(--color-primary); box-shadow: 0 8px 24px rgba(0,201,167,0.15);` : '';
+  const popularBadge = isPopular ? `<div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ff8a00 0%, #ff5e00 100%); color: white; padding: 4px 20px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 12px rgba(255, 94, 0, 0.4); border: 2px solid white; z-index: 10; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px;">Popular</div>` : '';
+  const extraClass = isPopular ? "product-card-popular" : "";
 
   // TASK 4: TV Tier Badge Position (Fancy Vertically Stacked Right Side - Zero Height Wrapper)
   const tvLabel = plan.type === 'bundle' ? `<div style="font-size: 0.75rem; font-weight: 700; background: linear-gradient(135deg, #ffffff 0%, #f0f4f6 100%); color: var(--color-primary-dark); padding: 4px 10px; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 2px 5px rgba(0,0,0,0.06); border: 1px solid var(--color-border); white-space: nowrap; display: flex; align-items: center; gap: 6px;">📺 ${plan.tvTier} TV</div>` : '';
 
   return `
-    <a href="apply.html?isp=${encodeURIComponent(plan.provider)}&plan=${plan.id}" class="product-card" id="card-${plan.id}" style="${cardStyle}">
+    <a href="apply.html?isp=${encodeURIComponent(plan.provider)}&plan=${plan.id}" class="product-card ${extraClass}" id="card-${plan.id}">
       ${popularBadge}
       <div class="product-card-body" style="padding-top: var(--space-4);">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-2);">
