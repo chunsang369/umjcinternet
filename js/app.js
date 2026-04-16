@@ -93,20 +93,29 @@ function showToast(msg, type = 'success') {
 // ── Product Card Rendering ───────────────────────────────────
 function renderPlanCard(plan) {
   const logo = `images/${plan.provider.replace(/ /g, '').toLowerCase().replace('broadband', 'b').replace('u+', 'u')}-logo.svg`;
-  let tvBadge = '';
-  if (plan.type === 'bundle') {
-    tvBadge = `<div class="plan-card-tv-badge" title="${TV_TIER_DESC[plan.tvTier]}">📺 ${plan.tvTier} TV</div>`;
-  }
+  
+  // TASK 5: ⭐ Popular Highlight (Fancy Center Top)
+  const isPopular = plan.speed === '500Mbps' && (plan.type === 'internet' || (plan.type === 'bundle' && plan.tvTier === 'Economy'));
+  const popularBadge = isPopular ? `<div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #0d4f5a 0%, #00c9a7 100%); color: white; padding: 4px 18px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 12px rgba(0, 201, 167, 0.4); border: 2px solid white; z-index: 10; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px;">⭐ Popular</div>` : '';
+  const cardStyle = isPopular ? `border: 2px solid var(--color-primary); box-shadow: 0 8px 24px rgba(0,201,167,0.15);` : '';
+
+  // TASK 4: TV Tier Badge Position (Fancy Vertically Stacked Right Side - Zero Height Wrapper)
+  const tvLabel = plan.type === 'bundle' ? `<div style="font-size: 0.75rem; font-weight: 700; background: linear-gradient(135deg, #ffffff 0%, #f0f4f6 100%); color: var(--color-primary-dark); padding: 4px 10px; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 2px 5px rgba(0,0,0,0.06); border: 1px solid var(--color-border); white-space: nowrap; display: flex; align-items: center; gap: 6px;">📺 ${plan.tvTier} TV</div>` : '';
 
   return `
-    <a href="apply.html?isp=${encodeURIComponent(plan.provider)}&plan=${plan.id}" class="product-card" id="card-${plan.id}">
-      ${tvBadge}
+    <a href="apply.html?isp=${encodeURIComponent(plan.provider)}&plan=${plan.id}" class="product-card" id="card-${plan.id}" style="${cardStyle}">
+      ${popularBadge}
       <div class="product-card-body" style="padding-top: var(--space-4);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
-          <span class="product-brand">${plan.provider}</span>
-          <span class="speed-badge">${plan.speed}</span>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-2);">
+          <span class="product-brand" style="margin-top: 4px;">${plan.provider}</span>
+          <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <span class="speed-badge">${plan.speed}</span>
+            ${plan.type === 'bundle' ? `<div style="height: 0; width: 100%; position: relative; z-index: 5;"><div style="position: absolute; right: 0; top: 8px;">${tvLabel}</div></div>` : ''}
+          </div>
         </div>
-        <h3 class="product-card-name" style="margin-bottom: var(--space-2);">${plan.type === 'internet' ? 'Internet Only' : 'Internet + TV Bundle'}</h3>
+        <h3 class="product-card-name" style="margin-bottom: var(--space-2); display: flex; align-items: center; flex-wrap: wrap;">
+          ${plan.type === 'internet' ? 'Internet Only' : 'Internet + TV Bundle'}
+        </h3>
         <div style="margin-bottom: var(--space-4);">
           <span class="wifi-included-badge">📶 + WiFi Included</span>
         </div>
@@ -394,6 +403,65 @@ function initApplyPage() {
     }
     const minDateStr = minDate.toISOString().split('T')[0];
 
+  // Localization Setup
+  const path = window.location.pathname;
+  let locAutoDebit = 'Bank Account (Auto Debit)';
+  let datePlaceholder = 'YYYY-MM-DD';
+  let fpLocale = 'en';
+
+  if (path.includes('/kr/')) { locAutoDebit = '은행 계좌 (자동이체)'; datePlaceholder = '연도-월-일'; fpLocale = 'ko'; }
+  else if (path.includes('/th/')) { locAutoDebit = 'บัญชีธนาคาร (หักอัตโนมัติ)'; datePlaceholder = 'ปป-ดด-วว'; fpLocale = 'th'; }
+  else if (path.includes('/vi/')) { locAutoDebit = 'Tài khoản ngân hàng (Ghi nợ tự động)'; datePlaceholder = 'YYYY-MM-DD'; fpLocale = 'vn'; }
+  else if (path.includes('/cn/')) { locAutoDebit = '银行账户（自动扣款）'; datePlaceholder = '年-月-日'; fpLocale = 'zh'; }
+  else if (path.includes('/ar/')) { locAutoDebit = 'حساب بنكي (خصم تلقائي)'; datePlaceholder = 'السنة-الشهر-اليوم'; fpLocale = 'ar'; }
+
+  window.__locAutoDebit = locAutoDebit;
+
+  setTimeout(() => {
+    const txtEl = document.getElementById('txtAutoDebit');
+    if (txtEl) txtEl.innerHTML = locAutoDebit;
+
+    if (!document.getElementById('flatpickr-css')) {
+      const link = document.createElement('link');
+      link.id = 'flatpickr-css';
+      link.rel = 'stylesheet';
+      link.href = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
+      document.head.appendChild(link);
+    }
+    
+    if (!window.flatpickrIncluded) {
+      window.flatpickrIncluded = true;
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/flatpickr';
+      script.onload = () => {
+        if (fpLocale !== 'en') {
+          const l10nScript = document.createElement('script');
+          l10nScript.src = `https://npmcdn.com/flatpickr/dist/l10n/${fpLocale}.js`;
+          l10nScript.onload = () => initFlatpickr();
+          document.head.appendChild(l10nScript);
+        } else {
+          initFlatpickr();
+        }
+      };
+      document.head.appendChild(script);
+    } else {
+      initFlatpickr();
+    }
+
+    function initFlatpickr() {
+      const input = document.getElementById('installDate');
+      if (input && window.flatpickr) {
+        input.type = 'text';
+        input.placeholder = datePlaceholder;
+        window.flatpickr(input, {
+          minDate: minDateStr,
+          locale: fpLocale === 'en' ? 'default' : window.flatpickr.l10ns[fpLocale]
+        });
+      }
+    }
+  }, 100);
+
+
     area.innerHTML = `
       ${renderStepProgress(2)}
       <div class="step-card">
@@ -409,16 +477,7 @@ function initApplyPage() {
             <span class="form-hint">Exactly as shown on your ARC</span>
           </div>
 
-          <div class="form-group">
-            <label class="form-label">Nationality <span class="required">*</span></label>
-            <input type="text" id="nationality" class="form-input" required placeholder="e.g. USA, Vietnam, Thailand..." value="${formState.nationality || ''}">
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">ARC Number <span class="required">*</span></label>
-            <input type="text" id="arcNumber" class="form-input" required placeholder="000000-0000000" value="${formState.arcNumber || ''}">
-            <span class="form-hint">Format: 000000-0000000</span>
-          </div>
+          
 
           <div class="form-group">
             <label class="form-label">Korean Phone Number <span class="required">*</span></label>
@@ -444,26 +503,20 @@ function initApplyPage() {
             <div style="display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2);">
               <label class="payment-option" style="display: flex; align-items: center; gap: var(--space-3); cursor: pointer; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-sm); transition: var(--transition-fast);">
                 <input type="radio" name="paymentMethod" value="bank" style="width: auto; accent-color: var(--color-primary);" ${formState.paymentMethod === 'bank' ? 'checked' : ''}>
-                <span style="font-weight: 500;">🏦 Bank Account (자동이체)</span>
+                <span style="font-weight: 500;" id="txtAutoDebit">Bank Account (Auto Debit)</span>
               </label>
               <label class="payment-option" style="display: flex; align-items: center; gap: var(--space-3); cursor: pointer; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-sm); transition: var(--transition-fast);">
                 <input type="radio" name="paymentMethod" value="card" style="width: auto; accent-color: var(--color-primary);" ${formState.paymentMethod === 'card' ? 'checked' : ''}>
                 <span style="font-weight: 500;">💳 Credit / Debit Card</span>
               </label>
             </div>
+            <div style="margin-top: 8px; font-size: 0.85rem; color: var(--color-primary); font-weight: 500;">
+              Must be under your own name (Korean bank account or Korean credit/debit card)
+            </div>
           </div>
 
           <!-- Bank Account Fields -->
-          <div id="bankFields" style="display: none; display: flex; flex-direction: column; gap: var(--space-4);">
-            <div class="form-group">
-              <label class="form-label">Bank Name <span class="required">*</span></label>
-              <input type="text" id="bankName" class="form-input" placeholder="e.g. KB Kookmin, Shinhan, Woori..." value="${formState.bankName || ''}">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Account Number <span class="required">*</span></label>
-              <input type="text" id="bankAccountNumber" class="form-input" placeholder="Your bank account number" value="${formState.bankAccountNumber || ''}">
-              <span class="form-hint">Must be under your own name</span>
-            </div>
+          <div id="bankFields" style="display: none; flex-direction: column; gap: var(--space-4);">
             <div class="form-group">
               <label class="form-label">Bank Account Book Photo <span class="required">*</span></label>
               <div class="form-file-upload" id="bankbookUpload">
@@ -472,28 +525,34 @@ function initApplyPage() {
                 <p>Click to upload or drag and drop</p>
                 <div class="file-types">Accepted: JPG, PNG, PDF — max 10MB</div>
               </div>
-              <span class="form-hint">Please upload a photo or scan of your bankbook showing your name and account number.</span>
+              <span class="form-hint">Please upload a photo of your bankbook showing your name and account number.</span>
               <div id="bankbookFileName" class="arc-file-name" style="display:none;"></div>
             </div>
           </div>
 
           <!-- Card Fields -->
-          <div id="cardFields" style="display: none; display: flex; flex-direction: column; gap: var(--space-4);">
-            <div class="form-group">
-              <label class="form-label">Card Number (Last 4 Digits) <span class="required">*</span></label>
-              <input type="text" id="cardLast4" class="form-input" placeholder="XXXX" maxlength="4" pattern="[0-9]{4}" value="${formState.cardLast4 || ''}">
-              <span class="form-hint">For reference only</span>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Card Front Photo <span class="required">*</span></label>
-              <div class="form-file-upload" id="cardUpload">
-                <input type="file" id="cardFile" accept=".jpg,.jpeg,.png,.pdf">
-                <div class="upload-icon">💳</div>
-                <p>Click to upload or drag and drop</p>
-                <div class="file-types">Accepted: JPG, PNG, PDF — max 10MB</div>
+          <div id="cardFields" style="display: none; flex-direction: column; gap: var(--space-4);">
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+              <div>
+                <label class="form-label">Card Front Photo <span class="required">*</span></label>
+                <div class="form-file-upload" id="cardUploadFront">
+                  <input type="file" id="cardFileFront" accept=".jpg,.jpeg,.png,.pdf">
+                  <div class="upload-icon">💳</div>
+                  <p>Click to upload</p>
+                </div>
+                <span class="form-hint">Upload a clear photo of the front of your card.</span>
+                <div id="cardFileNameFront" class="arc-file-name" style="display:none;"></div>
               </div>
-              <span class="form-hint">Please upload a clear photo of the front of your card. Make sure your name is visible.</span>
-              <div id="cardFileName" class="arc-file-name" style="display:none;"></div>
+              <div>
+                <label class="form-label">Card Back Photo <span class="required">*</span></label>
+                <div class="form-file-upload" id="cardUploadBack">
+                  <input type="file" id="cardFileBack" accept=".jpg,.jpeg,.png,.pdf">
+                  <div class="upload-icon">💳</div>
+                  <p>Click to upload</p>
+                </div>
+                <span class="form-hint">Upload a clear photo of the back of your card.</span>
+                <div id="cardFileNameBack" class="arc-file-name" style="display:none;"></div>
+              </div>
             </div>
           </div>
 
@@ -539,9 +598,6 @@ function initApplyPage() {
       bankFields.style.display = method === 'bank' ? 'flex' : 'none';
       cardFields.style.display = method === 'card' ? 'flex' : 'none';
       // Toggle required
-      document.getElementById('bankName').required = method === 'bank';
-      document.getElementById('bankAccountNumber').required = method === 'bank';
-      document.getElementById('cardLast4').required = method === 'card';
       // Highlight selected
       document.querySelectorAll('.payment-option').forEach(opt => {
         const radio = opt.querySelector('input[type="radio"]');
@@ -566,34 +622,26 @@ function initApplyPage() {
     // File uploads
     setupFileUpload('arcUpload', 'arcFile', 'arcFileName');
     setupFileUpload('bankbookUpload', 'bankbookFile', 'bankbookFileName');
-    setupFileUpload('cardUpload', 'cardFile', 'cardFileName');
+    setupFileUpload('cardUploadFront', 'cardFileFront', 'cardFileNameFront');
+    setupFileUpload('cardUploadBack', 'cardFileBack', 'cardFileNameBack');
 
     // Back button
     document.getElementById('btnStep2Back').addEventListener('click', () => {
       // Save current state before going back
       formState.fullName = document.getElementById('fullName').value;
-      formState.nationality = document.getElementById('nationality').value;
-      formState.arcNumber = document.getElementById('arcNumber').value;
       formState.phone = document.getElementById('phoneNumber').value;
       formState.address = document.getElementById('installAddress').value;
       formState.installDate = document.getElementById('installDate').value;
       formState.notes = document.getElementById('additionalNotes').value;
       const pm = document.querySelector('input[name="paymentMethod"]:checked');
       if (pm) formState.paymentMethod = pm.value;
-      if (formState.paymentMethod === 'bank') {
-        formState.bankName = document.getElementById('bankName').value;
-        formState.bankAccountNumber = document.getElementById('bankAccountNumber').value;
-      } else if (formState.paymentMethod === 'card') {
-        formState.cardLast4 = document.getElementById('cardLast4').value;
-      }
+      
       renderStep1();
     });
 
     // Next button → validate & go to review
     document.getElementById('btnStep2Next').addEventListener('click', () => {
       const fullName = document.getElementById('fullName').value.trim();
-      const nationality = document.getElementById('nationality').value.trim();
-      const arcNumber = document.getElementById('arcNumber').value.trim();
       const phone = document.getElementById('phoneNumber').value.trim();
       const address = document.getElementById('installAddress').value.trim();
       const installDate = document.getElementById('installDate').value;
@@ -601,7 +649,6 @@ function initApplyPage() {
       const confirmCheck = document.getElementById('confirmCheck').checked;
 
       if (!fullName) { showToast('Please enter your full name.', 'error'); return; }
-      if (!nationality) { showToast('Please enter your nationality.', 'error'); return; }
       if (!/^\d{6}-?\d{7}$/.test(arcNumber)) { showToast('Please enter a valid ARC number (e.g. 000000-0000000).', 'error'); return; }
       if (!/^010-?\d{3,4}-?\d{4}$/.test(phone)) { showToast('Please enter a valid Korean phone number (e.g. 010-1234-5678).', 'error'); return; }
       if (!address) { showToast('Please enter your installation address.', 'error'); return; }
@@ -610,22 +657,16 @@ function initApplyPage() {
 
       const pm = paymentMethod.value;
       if (pm === 'bank') {
-        const bankName = document.getElementById('bankName').value.trim();
-        const bankAcct = document.getElementById('bankAccountNumber').value.trim();
         const bankbookFile = document.getElementById('bankbookFile').files[0];
-        if (!bankName) { showToast('Please enter the bank name.', 'error'); return; }
-        if (!bankAcct) { showToast('Please enter the account number.', 'error'); return; }
         if (!bankbookFile) { showToast('Please upload your bank account book photo.', 'error'); return; }
-        formState.bankName = bankName;
-        formState.bankAccountNumber = bankAcct;
         formState.bankbookFile = bankbookFile;
       } else {
-        const cardLast4 = document.getElementById('cardLast4').value.trim();
-        const cardFile = document.getElementById('cardFile').files[0];
-        if (!cardLast4 || cardLast4.length !== 4) { showToast('Please enter the last 4 digits of your card.', 'error'); return; }
-        if (!cardFile) { showToast('Please upload a photo of your card.', 'error'); return; }
-        formState.cardLast4 = cardLast4;
-        formState.cardFile = cardFile;
+        const cardFileFront = document.getElementById('cardFileFront').files[0];
+        const cardFileBack = document.getElementById('cardFileBack').files[0];
+        if (!cardFileFront) { showToast('Please upload the front photo of your card.', 'error'); return; }
+        if (!cardFileBack) { showToast('Please upload the back photo of your card.', 'error'); return; }
+        formState.cardFileFront = cardFileFront;
+        formState.cardFileBack = cardFileBack;
       }
 
       const arcFile = document.getElementById('arcFile').files[0];
@@ -633,8 +674,6 @@ function initApplyPage() {
       if (!confirmCheck) { showToast('Please confirm the terms before proceeding.', 'error'); return; }
 
       formState.fullName = fullName;
-      formState.nationality = nationality;
-      formState.arcNumber = arcNumber;
       formState.phone = phone;
       formState.address = address;
       formState.installDate = installDate;
@@ -676,19 +715,17 @@ function initApplyPage() {
             <h3>👤 Customer Information</h3>
             <div class="review-grid">
               <div class="review-row"><span class="review-label">Full Name</span><span class="review-value">${formState.fullName}</span></div>
-              <div class="review-row"><span class="review-label">Nationality</span><span class="review-value">${formState.nationality}</span></div>
-              <div class="review-row"><span class="review-label">ARC Number</span><span class="review-value">${formState.arcNumber}</span></div>
+              
+              
               <div class="review-row"><span class="review-label">Phone</span><span class="review-value">${formState.phone}</span></div>
               <div class="review-row"><span class="review-label">Address</span><span class="review-value">${formState.address}</span></div>
               <div class="review-row"><span class="review-label">Install Date</span><span class="review-value">${formState.installDate}</span></div>
-              <div class="review-row"><span class="review-label">Payment</span><span class="review-value">${formState.paymentMethod === 'bank' ? '🏦 Bank Account (자동이체)' : '💳 Credit / Debit Card'}</span></div>
+              <div class="review-row"><span class="review-label">Payment</span><span class="review-value">${formState.paymentMethod === 'bank' ? '🏦 ' + window.__locAutoDebit : '💳 Credit / Debit Card'}</span></div>
               ${formState.paymentMethod === 'bank' ? `
-                <div class="review-row"><span class="review-label">Bank Name</span><span class="review-value">${formState.bankName}</span></div>
-                <div class="review-row"><span class="review-label">Account Number</span><span class="review-value">${formState.bankAccountNumber}</span></div>
                 <div class="review-row"><span class="review-label">Bankbook Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.bankbookFile?.name || 'Uploaded'}</span></div>
               ` : `
-                <div class="review-row"><span class="review-label">Card (Last 4)</span><span class="review-value">**** ${formState.cardLast4}</span></div>
-                <div class="review-row"><span class="review-label">Card Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.cardFile?.name || 'Uploaded'}</span></div>
+                <div class="review-row"><span class="review-label">Card Photo (Front)</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.cardFileFront?.name || 'Uploaded'}</span></div>
+                <div class="review-row"><span class="review-label">Card Photo (Back)</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.cardFileBack?.name || 'Uploaded'}</span></div>
               `}
               <div class="review-row"><span class="review-label">ARC Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.arcFile?.name || 'Uploaded'}</span></div>
               <div class="review-row"><span class="review-label">Notes</span><span class="review-value">${formState.notes || 'None'}</span></div>
@@ -723,8 +760,6 @@ function initApplyPage() {
       fd.append('installation_fee', plan.installationFee);
       fd.append('wifi_router', 'Included');
       fd.append('customer_name', formState.fullName);
-      fd.append('nationality', formState.nationality);
-      fd.append('arc_number', formState.arcNumber);
       fd.append('phone', formState.phone);
       fd.append('address', formState.address);
       fd.append('install_date', formState.installDate);
@@ -732,14 +767,12 @@ function initApplyPage() {
       fd.append('notes', formState.notes || '');
 
       if (formState.paymentMethod === 'bank') {
-        fd.append('bank_name', formState.bankName);
-        fd.append('bank_account_number', formState.bankAccountNumber);
-        fd.append('bank_info', formState.bankName + ' — ' + formState.bankAccountNumber);
+        fd.append('bank_info', 'Bank Account Book Provided');
         if (formState.bankbookFile) fd.append('bankbook_file', formState.bankbookFile);
       } else {
-        fd.append('card_last4', formState.cardLast4);
-        fd.append('bank_info', 'Card **** ' + formState.cardLast4);
-        if (formState.cardFile) fd.append('card_file', formState.cardFile);
+        fd.append('bank_info', 'Credit / Debit Card Photos Provided');
+        if (formState.cardFileFront) fd.append('card_file_front', formState.cardFileFront);
+        if (formState.cardFileBack) fd.append('card_file_back', formState.cardFileBack);
       }
 
       if (formState.arcFile) fd.append('arc_file', formState.arcFile);
