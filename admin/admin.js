@@ -147,7 +147,8 @@ function showDetail(id) {
     }
     documentsHtml += '</div>';
   } else if (o.payment_method === 'card') {
-    var files = (o.card_filename || '').split(',');
+    // Robust splitting for multi-images (supports both pipe | and comma ,)
+    var files = (o.card_filename || '').split(/[|,]/).filter(Boolean);
     var front = files[0] || '';
     var back = files.length > 1 ? files[1] : '';
 

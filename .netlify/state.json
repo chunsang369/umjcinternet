@@ -1,0 +1,20 @@
+{
+	"geolocation": {
+		"data": {
+			"city": "Seoul",
+			"country": {
+				"code": "KR",
+				"name": "South Korea"
+			},
+			"subdivision": {
+				"code": "11",
+				"name": "Seoul"
+			},
+			"timezone": "Asia/Seoul",
+			"latitude": 37.5658,
+			"longitude": 126.978,
+			"postalCode": "04524"
+		},
+		"timestamp": 1776423113923
+	}
+}
