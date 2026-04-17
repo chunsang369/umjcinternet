@@ -59,11 +59,11 @@ app.post('/api/login', async (req, res) => {
   
   try {
     const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
-    if (result.rows.length === 0) return res.status(401).json({ error: 'Invalid username or password.' });
+    if (result.rows.length === 0) return res.status(401).json({ error: 'DEBUG: User account not found.' });
 
     const user = result.rows[0];
     if (!bcrypt.compareSync(password, user.password_hash)) {
-      return res.status(401).json({ error: 'Invalid username or password.' });
+      return res.status(401).json({ error: 'DEBUG: Password does not match.' });
     }
 
     const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '1h' });
