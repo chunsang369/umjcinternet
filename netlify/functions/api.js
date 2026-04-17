@@ -1,10 +1,9 @@
 // ============================================================
-// ConnectEase Korea — Netlify Serverless Backend (V4 STABLE)
+// ConnectEase Korea — Netlify Serverless Backend (V5 STABLE)
 // ============================================================
 const express = require('express');
 const serverless = require('serverless-http');
 const { Pool } = require('pg');
-const { getStore } = require('@netlify/blobs');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cookieParser = require('cookie-parser');
@@ -13,23 +12,22 @@ const multer = require('multer');
 // JWT Secret
 const JWT_SECRET = process.env.JWT_SECRET || 'connectease-korea-postgres-secret-2026';
 
-// Database
+// Database (Postgres)
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
 
-const getBlobStore = () => getStore({ name: 'uploads', consistency: 'strong' });
-
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Increase JSON/URL limit for Base64 image data
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
-// Multer with explicit error handling
+// Multer (Memory Storage)
 const upload = multer({ 
   storage: multer.memoryStorage(), 
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit per file
+  limits: { fileSize: 4 * 1024 * 1024 } // 4MB per file
 });
 const uploadFields = upload.fields([
   { name: 'arc_file', maxCount: 1 },
@@ -54,85 +52,69 @@ app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body || {};
     if (!username || !password) return res.status(400).json({ error: 'Missing credentials' });
-
     const result = await pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [username.trim()]);
     if (result.rows.length === 0) return res.status(401).json({ error: 'User not found' });
-
     const user = result.rows[0];
     if (!bcrypt.compareSync(password, user.password_hash)) return res.status(401).json({ error: 'Invalid password' });
-
     const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '2h' });
     res.cookie('admin_token', token, { httpOnly: true, secure: true, sameSite: 'strict', maxAge: 7200000 });
     res.json({ success: true });
   } catch (e) {
-    res.status(500).json({ error: `Login crash: ${e.message}` });
+    res.status(500).json({ error: `Login error: ${e.message}` });
   }
 });
 
-// ── Submit Order ──
-app.post('/api/orders', (req, res, next) => {
-  uploadFields(req, res, (err) => {
-    if (err instanceof multer.MulterError) {
-      return res.status(400).json({ error: `Upload error: ${err.message}` });
-    } else if (err) {
-      return res.status(500).json({ error: `Server error during upload: ${err.message}` });
-    }
-    next();
-  });
-}, async (req, res) => {
+// ── Submit Order (Direct to DB Storage) ──
+app.post('/api/orders', uploadFields, async (req, res) => {
   try {
     const d = req.body;
     const orderId = 'CE-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     const now = new Date().toISOString();
 
-    let arcName = "", bankbookName = "", cardName = "";
-
-    const uploadFile = async (field, file) => {
+    const getBase64 = (file) => {
       if (!file) return "";
-      const ext = file.originalname.split('.').pop();
-      const filename = `${field}-${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
-      const store = getBlobStore();
-      await store.set(filename, file.buffer, { metadata: { contentType: file.mimetype } });
-      return filename;
+      return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
     };
 
+    let arcB64 = "";
+    let bankbookB64 = "";
+    let cardB64 = "";
+
     if (req.files) {
-      if (req.files.arc_file) arcName = await uploadFile('arc', req.files.arc_file[0]);
-      if (req.files.bankbook_file) bankbookName = await uploadFile('bankbook', req.files.bankbook_file[0]);
-      const cf = req.files.card_file_front ? await uploadFile('card-f', req.files.card_file_front[0]) : "";
-      const cb = req.files.card_file_back ? await uploadFile('card-b', req.files.card_file_back[0]) : "";
-      if (cf || cb) cardName = [cf, cb].filter(Boolean).join(',');
+      if (req.files.arc_file) arcB64 = getBase64(req.files.arc_file[0]);
+      if (req.files.bankbook_file) bankbookB64 = getBase64(req.files.bankbook_file[0]);
+      const cf = req.files.card_file_front ? getBase64(req.files.card_file_front[0]) : "";
+      const cb = req.files.card_file_back ? getBase64(req.files.card_file_back[0]) : "";
+      if (cf || cb) cardB64 = [cf, cb].filter(Boolean).join('|'); // Separator
     }
 
     const query = `
       INSERT INTO orders (
-        order_id, submitted_at, status, isp, plan_name, speed, tv_tier, monthly_fee, 
-        installation_fee, wifi_router, customer_name, nationality, arc_number, phone, 
-        address, install_date, bank_info, arc_filename, payment_method, bank_name, 
-        bank_account_number, card_last4, bankbook_filename, card_filename, notes
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)
+        order_id, submitted_at, status, isp, plan_name, customer_name, phone, 
+        address, install_date, payment_method, arc_filename, 
+        bankbook_filename, card_filename
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
     `;
     const values = [
-      orderId, now, 'Pending', d.isp || '', d.plan_name || '', d.speed || '', d.tv_tier || '', d.monthly_fee || '',
-      d.installation_fee || '', d.wifi_router || 'Included', d.customer_name || '', d.nationality || '', d.arc_number || '', d.phone || '',
-      d.address || '', d.install_date || '', d.bank_info || '', arcName, d.payment_method || '', d.bank_name || '',
-      d.bank_account_number || '', d.card_last4 || '', bankbookName, cardName, d.notes || ''
+      orderId, now, 'Pending', d.isp || '', d.plan_name || '', d.customer_name || '', d.phone || '',
+      d.address || '', d.install_date || '', d.payment_method || '', arcB64, bankbookB64, cardB64
     ];
 
     await pool.query(query, values);
     res.json({ success: true, orderId });
   } catch (err) {
     console.error('Submit error:', err);
-    res.status(500).json({ error: `Database/Submit error: ${err.message}` });
+    res.status(500).json({ error: `Database Save Error (Bypassed Blobs): ${err.message}` });
   }
 });
 
 // ── Admin Orders ──
 app.get('/api/orders', authenticateToken, async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM orders ORDER BY submitted_at DESC');
+    // Only return names and metadata for list view to keep payload small
+    const result = await pool.query('SELECT id, order_id, submitted_at, status, isp, plan_name, customer_name, phone FROM orders ORDER BY submitted_at DESC');
     res.json(result.rows);
-  } catch (e) { res.status(500).json({ error: 'DB Fetch error' }); }
+  } catch (e) { res.status(500).json({ error: 'Fetch failed' }); }
 });
 
 app.get('/api/orders/:id', authenticateToken, async (req, res) => {
@@ -140,7 +122,7 @@ app.get('/api/orders/:id', authenticateToken, async (req, res) => {
     const result = await pool.query('SELECT * FROM orders WHERE id = $1', [req.params.id]);
     if (result.rows.length === 0) return res.status(404).json({ error: 'Not found' });
     res.json(result.rows[0]);
-  } catch (e) { res.status(500).json({ error: 'DB Fetch single error' }); }
+  } catch (e) { res.status(500).json({ error: 'Fetch single failed' }); }
 });
 
 app.patch('/api/orders/:id', authenticateToken, async (req, res) => {
@@ -152,23 +134,13 @@ app.patch('/api/orders/:id', authenticateToken, async (req, res) => {
     values.push(req.params.id);
     await pool.query(`UPDATE orders SET ${setClause} WHERE id = $${values.length}`, values);
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: 'Update error' }); }
+  } catch (e) { res.status(500).json({ error: 'Update failed' }); }
 });
 
-// ── Blob Proxy ──
-app.get('/uploads/:filename', async (req, res) => {
-  try {
-    const store = getBlobStore();
-    const blob = await store.get(req.params.filename, { type: 'arrayBuffer' });
-    if (!blob) return res.status(404).send('Not found');
-    res.send(Buffer.from(blob));
-  } catch (e) { res.status(500).send('Proxy error'); }
-});
-
-// ── Global Error Handler ──
+// Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('Global Error Handler:', err);
-  res.status(500).json({ error: `Global Catch: ${err.message}` });
+  console.error('Global Error:', err);
+  res.status(500).json({ error: `System Exception: ${err.message}` });
 });
 
 module.exports.handler = serverless(app);
