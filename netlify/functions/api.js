@@ -59,11 +59,11 @@ app.post('/api/login', async (req, res) => {
   
   try {
     const result = await pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [username.trim()]);
-    if (result.rows.length === 0) return res.status(401).json({ error: 'Invalid username or password.' });
+    if (result.rows.length === 0) return res.status(401).json({ error: 'DEBUG: User account not found in DB.' });
 
     const user = result.rows[0];
     if (!bcrypt.compareSync(password, user.password_hash)) {
-      return res.status(401).json({ error: 'Invalid username or password.' });
+      return res.status(401).json({ error: 'DEBUG: Password mismatch.' });
     }
 
     const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '1h' });
@@ -71,7 +71,10 @@ app.post('/api/login', async (req, res) => {
     res.json({ success: true });
   } catch (e) {
     console.error('Login error:', e);
-    res.status(500).json({ error: 'Internal Server Error' });
+    res.status(500).json({ 
+      error: `DEBUG: Internal Server Error - ${e.message}`,
+      detail: e.stack ? e.stack.split('\n')[0] : 'No stack'
+    });
   }
 });
 
