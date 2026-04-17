@@ -315,11 +315,11 @@ function initApplyPage() {
                 if (data.success) {
                    area.innerHTML = `<div class="success-card"><h2>Success!</h2><p>Order ID: ${data.orderId}</p><a href="index.html" class="btn btn-primary">Home</a></div>`;
                 } else {
-                   showToast('[서버에러확인]: ' + (data.error || 'Unknown Error'), 'error');
+                   showToast('[서버에러확인]: ' + (data.error || '상세 에러 내용이 없습니다(Empty Error)'), 'error');
                    b.disabled = false; b.textContent = 'Submit Application ✓';
                 }
             } catch (err) {
-                showToast('[네트워크/심각한에러]: ' + err.message, 'error');
+                showToast('[심각한에러/네트워크오류]: ' + err.message + ' (서버로부터 응답을 받지 못했습니다)', 'error');
                 b.disabled = false; b.textContent = 'Submit Application ✓';
             }
         });
