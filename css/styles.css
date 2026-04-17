@@ -2294,3 +2294,18 @@ body {
   border-color: #1d4ed8 !important;
   box-shadow: 0 24px 45px rgba(29, 78, 216, 0.25), 0 8px 16px rgba(29, 78, 216, 0.1) !important;
 }
+
+/* 式式 Modern 3-Step UI (Sync with Screenshot) 式式 */
+.apply-progress { display: flex; align-items: center; justify-content: center; gap: var(--space-12); margin-bottom: var(--space-10); position: relative; }
+.progress-step { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); position: relative; z-index: 2; }
+.step-number { width: 48px; height: 48px; background: var(--color-bg-alt); color: var(--color-text-muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem; transition: var(--transition-base); }
+.progress-step.active .step-number { background: var(--color-primary); color: white; box-shadow: 0 0 0 6px var(--color-primary-100); }
+.step-label { font-size: 0.825rem; font-weight: 600; color: var(--color-text-secondary); }
+.progress-step.active .step-label { color: var(--color-primary); }
+.progress-line { flex-grow: 1; height: 2px; background: var(--color-border); max-width: 100px; margin-top: -24px; }
+.step-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-lg); border: 1px solid var(--color-border-light); }
+.step-card-header { background: var(--color-primary); color: white; padding: var(--space-8) var(--space-8); }
+.step-card-header h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: var(--space-2); }
+.step-card-header p { opacity: 0.9; font-size: 1rem; }
+.step-card-body { padding: var(--space-8); }
+.step-actions { display: flex; justify-content: flex-end; gap: var(--space-4); margin-top: var(--space-8); }

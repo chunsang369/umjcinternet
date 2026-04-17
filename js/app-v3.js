@@ -1,5 +1,5 @@
 // ============================================================
-// ConnectEase Korea — Main Application JavaScript (V3 STABLE)
+// ConnectEase Korea — Main Application JavaScript (V3 STABLE - SYNCED UI)
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -167,29 +167,56 @@ function initApplyPage() {
 
     renderStep1();
 
+    function renderProgress(step) {
+        return `
+            <div class="apply-progress">
+                <div class="progress-step ${step >= 1 ? 'active' : ''}">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Plan</div>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step ${step >= 2 ? 'active' : ''}">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Information</div>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step ${step >= 3 ? 'active' : ''}">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Review</div>
+                </div>
+            </div>
+        `;
+    }
+
     function renderStep1() {
         area.innerHTML = `
+      ${renderProgress(1)}
       <div class="step-card reveal visible">
-        <h2>Step 1 — Select Your Plan</h2>
-        <div class="form-group">
-          <label class="form-label">Preferred ISP *</label>
-          <select id="ispSelect" class="form-select">
-            <option value="">Select ISP</option>
-            <option value="KT" ${formState.isp === 'KT' ? 'selected' : ''}>KT</option>
-            <option value="SK Broadband" ${formState.isp === 'SK Broadband' ? 'selected' : ''}>SK Broadband</option>
-            <option value="LG U+" ${formState.isp === 'LG U+' ? 'selected' : ''}>LG U+</option>
-          </select>
+        <div class="step-card-header">
+            <h2>Step 1 — Select Your Plan</h2>
+            <p>Choose your internet service provider and plan. All plans include WiFi router.</p>
         </div>
-        <div class="form-group">
-          <label class="form-label">Available Plans *</label>
-          <select id="planSelect" class="form-select"></select>
-        </div>
-        <div id="priceDisplay" class="price-display-card" style="display:none">
-           <div id="displayMonthlyFee" class="price-display-amount"></div>
-           <div id="displayInstallFee" class="install-fee-hint"></div>
-        </div>
-        <div class="step-actions">
-          <button id="btnStep1Next" class="btn btn-primary btn-lg" disabled>Next Step →</button>
+        <div class="step-card-body">
+            <div class="form-group">
+                <label class="form-label">Preferred ISP *</label>
+                <select id="ispSelect" class="form-select">
+                    <option value="">Select an Internet Service Provider</option>
+                    <option value="KT" ${formState.isp === 'KT' ? 'selected' : ''}>KT</option>
+                    <option value="SK Broadband" ${formState.isp === 'SK Broadband' ? 'selected' : ''}>SK Broadband</option>
+                    <option value="LG U+" ${formState.isp === 'LG U+' ? 'selected' : ''}>LG U+</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Available Plans *</label>
+                <select id="planSelect" class="form-select"></select>
+            </div>
+            <div id="priceDisplay" class="price-display-card" style="display:none">
+                <div id="displayMonthlyFee" class="price-display-amount"></div>
+                <div id="displayInstallFee" class="install-fee-hint"></div>
+            </div>
+            <div class="step-actions">
+                <button id="btnStep1Next" class="btn btn-primary btn-lg" disabled>Next Step →</button>
+            </div>
         </div>
       </div>
     `;
@@ -229,24 +256,30 @@ function initApplyPage() {
 
     function renderStep2() {
         area.innerHTML = `
+      ${renderProgress(2)}
       <div class="step-card reveal visible">
-        <h2>Step 2 — Customer Info</h2>
-        <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="fullName" class="form-input" value="${formState.fullName || ''}"></div>
-        <div class="form-group"><label class="form-label">Phone (010...) *</label><input type="tel" id="phone" class="form-input" value="${formState.phone || ''}"></div>
-        <div class="form-group"><label class="form-label">Address *</label><input type="text" id="address" class="form-input" value="${formState.address || ''}"></div>
-        <div class="form-group"><label class="form-label">Preferred Date *</label><input type="date" id="installDate" class="form-input" value="${formState.installDate || ''}"></div>
-        <div class="form-group">
-          <label class="form-label">Payment Method *</label>
-          <div style="display:flex; gap:20px;">
-            <label><input type="radio" name="payMethod" value="bank" ${formState.paymentMethod === 'bank' ? 'checked' : ''}> Bank Account</label>
-            <label><input type="radio" name="payMethod" value="card" ${formState.paymentMethod === 'card' ? 'checked' : ''}> Card</label>
-          </div>
+        <div class="step-card-header">
+            <h2>Step 2 — Customer Info</h2>
+            <p>Provide your delivery and payment details safely. We encrypt all data.</p>
         </div>
-        <div class="form-group"><label class="form-label">ARC Side 1 (JPG/PNG < 4MB) *</label><input type="file" id="fileArc"></div>
-        <div class="form-group"><label class="form-label">Bankbook/Card Side 1 *</label><input type="file" id="fileExtra"></div>
-        <div class="step-actions">
-          <button id="btnStep2Back" class="btn btn-secondary btn-lg">Back</button>
-          <button id="btnStep2Next" class="btn btn-primary btn-lg">Review →</button>
+        <div class="step-card-body">
+            <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="fullName" class="form-input" value="${formState.fullName || ''}" placeholder="As shown on your ARC"></div>
+            <div class="form-group"><label class="form-label">Phone (010...) *</label><input type="tel" id="phone" class="form-input" value="${formState.phone || ''}" placeholder="010-1234-5678"></div>
+            <div class="form-group"><label class="form-label">Address *</label><input type="text" id="address" class="form-input" value="${formState.address || ''}" placeholder="Detailed address for installation"></div>
+            <div class="form-group"><label class="form-label">Preferred Date *</label><input type="date" id="installDate" class="form-input" value="${formState.installDate || ''}"></div>
+            <div class="form-group">
+                <label class="form-label">Payment Method *</label>
+                <div style="display:flex; gap:24px; padding: var(--space-2) 0;">
+                    <label style="display:flex; align-items:center; gap:8px;"><input type="radio" name="payMethod" value="bank" ${formState.paymentMethod === 'bank' ? 'checked' : ''}> Bank Account</label>
+                    <label style="display:flex; align-items:center; gap:8px;"><input type="radio" name="payMethod" value="card" ${formState.paymentMethod === 'card' ? 'checked' : ''}> Credit/Debit Card</label>
+                </div>
+            </div>
+            <div class="form-group"><label class="form-label">ARC Side 1 (JPG/PNG < 4MB) *</label><input type="file" id="fileArc"></div>
+            <div class="form-group"><label class="form-label">Bankbook/Card Side 1 *</label><input type="file" id="fileExtra"></div>
+            <div class="step-actions">
+                <button id="btnStep2Back" class="btn btn-secondary btn-lg">Back</button>
+                <button id="btnStep2Next" class="btn btn-primary btn-lg">Review Information →</button>
+            </div>
         </div>
       </div>
     `;
@@ -263,7 +296,6 @@ function initApplyPage() {
 
             if (!f || !p || !a || !d || !pm || !arc || !ext) { showToast('Please fill all required fields and upload files.', 'error'); return; }
             
-            // Total size check (Netlify limit is 6MB total)
             if ((arc.size + ext.size) > 4.5 * 1024 * 1024) {
                showToast('Total file size is too large. Please use smaller files (< 4MB total).', 'error');
                return;
@@ -276,18 +308,24 @@ function initApplyPage() {
 
     function renderStep3() {
         area.innerHTML = `
+      ${renderProgress(3)}
       <div class="step-card reveal visible">
-        <h2>Step 3 — Review & Submit</h2>
-        <div class="review-grid">
-           <p><strong>ISP:</strong> ${formState.isp}</p>
-           <p><strong>Plan:</strong> ${formState.plan.speed}</p>
-           <p><strong>Name:</strong> ${formState.fullName}</p>
-           <p><strong>Phone:</strong> ${formState.phone}</p>
-           <p><strong>Payment:</strong> ${formState.paymentMethod}</p>
+        <div class="step-card-header">
+            <h2>Step 3 — Review & Submit</h2>
+            <p>Double check your information before final submission.</p>
         </div>
-        <div class="step-actions">
-          <button id="btnStep3Back" class="btn btn-secondary btn-lg">Edit</button>
-          <button id="btnSubmit" class="btn btn-primary btn-lg">Submit Application ✓</button>
+        <div class="step-card-body">
+            <div class="review-grid">
+               <p><strong>ISP:</strong> ${formState.isp}</p>
+               <p><strong>Plan:</strong> ${formState.plan.speed}</p>
+               <p><strong>Name:</strong> ${formState.fullName}</p>
+               <p><strong>Phone:</strong> ${formState.phone}</p>
+               <p><strong>Payment:</strong> ${formState.paymentMethod}</p>
+            </div>
+            <div class="step-actions">
+                <button id="btnStep3Back" class="btn btn-secondary btn-lg">Edit Details</button>
+                <button id="btnSubmit" class="btn btn-primary btn-lg">Submit Application ✓</button>
+            </div>
         </div>
       </div>
     `;
@@ -295,7 +333,7 @@ function initApplyPage() {
         document.getElementById('btnStep3Back').addEventListener('click', renderStep2);
         document.getElementById('btnSubmit').addEventListener('click', async () => {
             const b = document.getElementById('btnSubmit');
-            b.disabled = true; b.textContent = 'Submitting...';
+            b.disabled = true; b.textContent = 'Submitting Application...';
             
             const fd = new FormData();
             fd.append('isp', formState.isp);
@@ -313,13 +351,18 @@ function initApplyPage() {
                 const res = await fetch('/api/orders', { method: 'POST', body: fd });
                 const data = await res.json();
                 if (data.success) {
-                   area.innerHTML = `<div class="success-card"><h2>Success!</h2><p>Order ID: ${data.orderId}</p><a href="index.html" class="btn btn-primary">Home</a></div>`;
+                   area.innerHTML = `
+                   <div class="success-card reveal visible" style="padding: var(--space-20); text-align:center;">
+                        <h2 style="font-size: 3rem; margin-bottom: var(--space-6);">🎉 Success!</h2>
+                        <p style="font-size: 1.25rem; margin-bottom: var(--space-8);">Your application (${data.orderId}) has been received successfully. We will contact you shortly.</p>
+                        <a href="index.html" class="btn btn-primary btn-lg">Return Home</a>
+                   </div>`;
                 } else {
-                   showToast('[서버에러확인]: ' + (data.error || '상세 에러 내용이 없습니다(Empty Error)'), 'error');
+                   showToast('[서버에러확인]: ' + (data.error || 'Empty Error'), 'error');
                    b.disabled = false; b.textContent = 'Submit Application ✓';
                 }
             } catch (err) {
-                showToast('[심각한에러/네트워크오류]: ' + err.message + ' (서버로부터 응답을 받지 못했습니다)', 'error');
+                showToast('[심각한에러/네트워크오류]: ' + err.message, 'error');
                 b.disabled = false; b.textContent = 'Submit Application ✓';
             }
         });
