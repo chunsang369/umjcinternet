@@ -260,8 +260,8 @@ function initApplyPage() {
     fileInput.addEventListener('change', () => {
       if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
-        if (file.size > 10 * 1024 * 1024) {
-          showToast('File is too large. Maximum size is 10MB.', 'error');
+        if (file.size > 4 * 1024 * 1024) {
+          showToast('File is too large for the server. Maximum size is 4MB.', 'error');
           fileInput.value = '';
           return;
         }

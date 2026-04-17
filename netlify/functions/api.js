@@ -28,7 +28,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Multer for file parsing (Buffer storage)
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 4 * 1024 * 1024 } });
 const uploadFields = upload.fields([
   { name: 'arc_file', maxCount: 1 },
   { name: 'bankbook_file', maxCount: 1 },
