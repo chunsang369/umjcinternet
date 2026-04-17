@@ -785,12 +785,13 @@ function initApplyPage() {
         if (data.success) {
           renderSuccess(data.orderId);
         } else {
-          showToast('Failed to submit application. Please try again.', 'error');
+          const errorMsg = data.error || 'Failed to submit application.';
+          showToast(errorMsg + ' Please try again.', 'error');
           btn.textContent = 'Confirm & Submit ✓';
           btn.disabled = false;
         }
       } catch (err) {
-        showToast('Network error. Please try again.', 'error');
+        showToast('Network error: ' + err.message + '. Please try again.', 'error');
         btn.textContent = 'Confirm & Submit ✓';
         btn.disabled = false;
       }
