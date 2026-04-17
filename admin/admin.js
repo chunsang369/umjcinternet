@@ -139,8 +139,9 @@ function showDetail(id) {
     documentsHtml += '<span class="detail-label">Bankbook Photo</span>' +
       '<div class="detail-value" style="text-align:left;max-width:100%;width:100%;margin-top:4px;margin-bottom:12px;">';
     if (o.bankbook_filename) {
-      documentsHtml += '<div class="arc-preview"><img src="/uploads/' + o.bankbook_filename + '" alt="Bankbook" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Missing File</p>\'"></div>' +
-        '<a href="/uploads/' + o.bankbook_filename + '" target="_blank" class="arc-link" download>⬇️ Download Bankbook</a>';
+      var src = o.bankbook_filename.startsWith('data:') ? o.bankbook_filename : '/uploads/' + o.bankbook_filename;
+      documentsHtml += '<div class="arc-preview"><img src="' + src + '" alt="Bankbook" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Error Loading Image</p>\'"></div>' +
+        '<a href="' + src + '" target="_blank" class="arc-link" download="bankbook.png">⬇️ View/Download Bankbook</a>';
     } else {
       documentsHtml += '—';
     }
@@ -153,8 +154,9 @@ function showDetail(id) {
     documentsHtml += '<span class="detail-label">Card Front Photo</span>' +
       '<div class="detail-value" style="text-align:left;max-width:100%;width:100%;margin-top:4px;margin-bottom:12px;">';
     if (front) {
-      documentsHtml += '<div class="arc-preview"><img src="/uploads/' + front + '" alt="Card Front" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Missing File</p>\'"></div>' +
-        '<a href="/uploads/' + front + '" target="_blank" class="arc-link" download>⬇️ Download Card Front</a>';
+      var fSrc = front.startsWith('data:') ? front : '/uploads/' + front;
+      documentsHtml += '<div class="arc-preview"><img src="' + fSrc + '" alt="Card Front" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Error Loading</p>\'"></div>' +
+        '<a href="' + fSrc + '" target="_blank" class="arc-link" download="card_front.png">⬇️ View Card Front</a>';
     } else {
       documentsHtml += '—';
     }
@@ -163,8 +165,9 @@ function showDetail(id) {
     documentsHtml += '<span class="detail-label">Card Back Photo</span>' +
       '<div class="detail-value" style="text-align:left;max-width:100%;width:100%;margin-top:4px;margin-bottom:12px;">';
     if (back) {
-      documentsHtml += '<div class="arc-preview"><img src="/uploads/' + back + '" alt="Card Back" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Missing File</p>\'"></div>' +
-        '<a href="/uploads/' + back + '" target="_blank" class="arc-link" download>⬇️ Download Card Back</a>';
+      var bSrc = back.startsWith('data:') ? back : '/uploads/' + back;
+      documentsHtml += '<div class="arc-preview"><img src="' + bSrc + '" alt="Card Back" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Error Loading</p>\'"></div>' +
+        '<a href="' + bSrc + '" target="_blank" class="arc-link" download="card_back.png">⬇️ View Card Back</a>';
     } else {
       documentsHtml += '—';
     }
@@ -175,8 +178,9 @@ function showDetail(id) {
   documentsHtml += '<span class="detail-label">ARC Photo (Front)</span>' +
     '<div class="detail-value" style="text-align:left;max-width:100%;width:100%;margin-top:4px;">';
   if (o.arc_filename) {
-    documentsHtml += '<div class="arc-preview"><img src="/uploads/' + o.arc_filename + '" alt="ARC Preview" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Missing File</p>\'"></div>' +
-      '<a href="/uploads/' + o.arc_filename + '" target="_blank" class="arc-link" download>⬇️ Download ARC Photo</a>';
+    var aSrc = o.arc_filename.startsWith('data:') ? o.arc_filename : '/uploads/' + o.arc_filename;
+    documentsHtml += '<div class="arc-preview"><img src="' + aSrc + '" alt="ARC Preview" onerror="this.parentElement.innerHTML=\'<p style=padding:10px;font-size:0.8rem;>Error Loading</p>\'"></div>' +
+      '<a href="' + aSrc + '" target="_blank" class="arc-link" download="arc.png">⬇️ View ARC Photo</a>';
   } else {
     documentsHtml += '—';
   }
