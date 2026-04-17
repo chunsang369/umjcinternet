@@ -55,8 +55,11 @@ function authenticateToken(req, res, next) {
 //  AUTH API
 // ══════════════════════════════════════════════════════════════
 app.post('/api/login', async (req, res) => {
-  // Manual body parsing for cases where middleware might skip it
+  // Manual body parsing for cases where middleware might skip it or receive Buffer
   let body = req.body;
+  if (Buffer.isBuffer(body)) {
+    body = body.toString('utf8');
+  }
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch (e) { }
   }
