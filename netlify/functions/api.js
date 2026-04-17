@@ -58,8 +58,9 @@ app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
   
   try {
+    const dbHost = pool.options.connectionString ? new URL(pool.options.connectionString).host : 'unknown';
     const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
-    if (result.rows.length === 0) return res.status(401).json({ error: 'DEBUG: User account not found.' });
+    if (result.rows.length === 0) return res.status(401).json({ error: `DEBUG: User not found [Host: ${dbHost}]` });
 
     const user = result.rows[0];
     if (!bcrypt.compareSync(password, user.password_hash)) {
