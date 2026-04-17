@@ -50,13 +50,23 @@ function authenticateToken(req, res, next) {
 // ── Login ──
 app.post('/api/login', async (req, res) => {
   try {
-    // Robust manual body parsing
     let b = req.body;
-    if (Buffer.isBuffer(b)) b = JSON.parse(b.toString('utf8'));
-    if (typeof b === 'string') try { b = JSON.parse(b); } catch(e){}
+    let debugInfo = `Type: ${typeof b}, IsBuffer: ${Buffer.isBuffer(b)}`;
+    
+    if (Buffer.isBuffer(b)) {
+       const str = b.toString('utf8');
+       debugInfo += `, StrLen: ${str.length}`;
+       try { b = JSON.parse(str); } catch(e) { debugInfo += `, ParseErr: ${e.message}`; }
+    }
+    if (typeof b === 'string') {
+       debugInfo += `, String: ${b.substring(0, 20)}...`;
+       try { b = JSON.parse(b); } catch(e) { debugInfo += `, ParseErr: ${e.message}`; }
+    }
     
     const { username, password } = b || {};
-    if (!username || !password) return res.status(400).json({ error: 'Missing credentials' });
+    if (!username || !password) {
+      return res.status(400).json({ error: `DEBUG_LOGIN: ${debugInfo}, Keys: ${b ? Object.keys(b).join(',') : 'null'}` });
+    }
     const result = await pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [username.trim()]);
     if (result.rows.length === 0) return res.status(401).json({ error: 'User not found' });
     const user = result.rows[0];
