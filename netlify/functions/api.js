@@ -58,24 +58,12 @@ app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
   
   try {
-    const dbHost = pool.options.connectionString ? new URL(pool.options.connectionString).host : 'unknown';
-    
-    // Check total user count to verify DB state
-    const countRes = await pool.query('SELECT count(*) FROM users');
-    const totalUsers = countRes.rows[0].count;
-
-    // Use LOWER for case-insensitive lookup
     const result = await pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [username.trim()]);
-    
-    if (result.rows.length === 0) {
-      return res.status(401).json({ 
-        error: `DEBUG: User [${username}] not found. Total DB Users: ${totalUsers} [Host: ${dbHost}]` 
-      });
-    }
+    if (result.rows.length === 0) return res.status(401).json({ error: 'Invalid username or password.' });
 
     const user = result.rows[0];
     if (!bcrypt.compareSync(password, user.password_hash)) {
-      return res.status(401).json({ error: 'DEBUG: Password does not match.' });
+      return res.status(401).json({ error: 'Invalid username or password.' });
     }
 
     const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '1h' });
@@ -83,10 +71,7 @@ app.post('/api/login', async (req, res) => {
     res.json({ success: true });
   } catch (e) {
     console.error('Login error:', e);
-    res.status(500).json({ 
-      error: `Internal Server Error: ${e.message}`,
-      stack: e.stack ? e.stack.split('\n')[0] : ''
-    });
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
