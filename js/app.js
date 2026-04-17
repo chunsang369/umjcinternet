@@ -561,7 +561,7 @@ function initApplyPage() {
             <label class="form-label">ARC Photo (Front) <span class="required">*</span></label>
             <div class="form-file-upload" id="arcUpload">
               <input type="file" id="arcFile" accept=".jpg,.jpeg,.png,.pdf">
-              <div class="upload-icon">🪪</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 48px; height: 48px; margin-bottom: 8px; color: var(--color-text-muted);"><rect x="3" y="4" width="18" height="16" rx="3" ry="3"></rect><circle cx="9" cy="10" r="2.5"></circle><path d="M13 16c0-1.66-2-3-4-3s-4 1.34-4 3"></path><line x1="14" y1="10" x2="19" y2="10"></line><line x1="14" y1="14" x2="19" y2="14"></line></svg>
               <p>Click to upload or drag and drop</p>
               <div class="file-types">Accepted: JPG, JPEG, PNG, PDF — max 10MB</div>
             </div>
