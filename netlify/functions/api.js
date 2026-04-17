@@ -59,8 +59,19 @@ app.post('/api/login', async (req, res) => {
   
   try {
     const dbHost = pool.options.connectionString ? new URL(pool.options.connectionString).host : 'unknown';
-    const result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
-    if (result.rows.length === 0) return res.status(401).json({ error: `DEBUG: User not found [Host: ${dbHost}]` });
+    
+    // Check total user count to verify DB state
+    const countRes = await pool.query('SELECT count(*) FROM users');
+    const totalUsers = countRes.rows[0].count;
+
+    // Use LOWER for case-insensitive lookup
+    const result = await pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [username.trim()]);
+    
+    if (result.rows.length === 0) {
+      return res.status(401).json({ 
+        error: `DEBUG: User [${username}] not found. Total DB Users: ${totalUsers} [Host: ${dbHost}]` 
+      });
+    }
 
     const user = result.rows[0];
     if (!bcrypt.compareSync(password, user.password_hash)) {
