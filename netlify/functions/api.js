@@ -83,7 +83,10 @@ app.post('/api/login', async (req, res) => {
     res.json({ success: true });
   } catch (e) {
     console.error('Login error:', e);
-    res.status(500).json({ error: 'Internal Server Error' });
+    res.status(500).json({ 
+      error: `Internal Server Error: ${e.message}`,
+      stack: e.stack ? e.stack.split('\n')[0] : ''
+    });
   }
 });
 
