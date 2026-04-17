@@ -55,13 +55,19 @@ function authenticateToken(req, res, next) {
 //  AUTH API
 // ══════════════════════════════════════════════════════════════
 app.post('/api/login', async (req, res) => {
-  const { username, password } = req.body || {};
+  // Manual body parsing for cases where middleware might skip it
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch (e) { }
+  }
+  
+  const { username, password } = body || {};
   
   try {
-    const receivedKeys = req.body ? Object.keys(req.body).join(', ') : 'null';
+    const receivedKeys = body ? Object.keys(body).join(', ') : 'null';
     if (!username) {
       return res.status(400).json({ 
-        error: `DEBUG: Username is missing. Received keys: [${receivedKeys}]` 
+        error: `DEBUG: Username missing. Body type: ${typeof req.body}. Keys: [${receivedKeys}]` 
       });
     }
 
