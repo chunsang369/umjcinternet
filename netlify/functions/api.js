@@ -113,7 +113,16 @@ app.get('/api/auth-check', (req, res) => {
 // ══════════════════════════════════════════════════════════════
 app.post('/api/orders', uploadFields, async (req, res) => {
   try {
-    const d = req.body;
+    // Manual body parsing for cases where middleware might skip it or receive Buffer
+    let d = req.body;
+    if (Buffer.isBuffer(d)) {
+      d = d.toString('utf8');
+      try { d = JSON.parse(d); } catch (e) { }
+    }
+    if (typeof d === 'string') {
+      try { d = JSON.parse(d); } catch (e) { }
+    }
+
     const orderId = 'CE-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     const now = new Date().toISOString();
 
@@ -158,7 +167,7 @@ app.post('/api/orders', uploadFields, async (req, res) => {
     res.json({ success: true, orderId });
   } catch (err) {
     console.error('[Postgres API] Order submit error:', err);
-    res.status(500).json({ error: 'Failed to save order.' });
+    res.status(500).json({ error: `DEBUG: Order submit failed - ${err.message}`, detail: err.stack ? err.stack.split('\n')[0] : '' });
   }
 });
 
@@ -227,9 +236,9 @@ app.get('/uploads/:filename', async (req, res) => {
     const mimeMap = { 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png', 'gif': 'image/gif', 'pdf': 'application/pdf' };
     res.setHeader('Content-Type', mimeMap[ext] || 'application/octet-stream');
     res.send(Buffer.from(blob));
-  } catch (e) { 
-    console.error('Load file error:', e);
-    res.status(500).send('Error loading file.'); 
+  } catch (e) {
+    console.error('Final catch error:', e);
+    res.status(500).json({ error: `DEBUG: Global Error - ${e.message}` });
   }
 });
 
