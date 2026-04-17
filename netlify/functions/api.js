@@ -71,12 +71,33 @@ app.post('/api/login', async (req, res) => {
     if (result.rows.length === 0) return res.status(401).json({ error: 'User not found' });
     const user = result.rows[0];
     if (!bcrypt.compareSync(password, user.password_hash)) return res.status(401).json({ error: 'Invalid password' });
-    const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '2h' });
-    res.cookie('admin_token', token, { httpOnly: true, secure: true, sameSite: 'strict', maxAge: 7200000 });
+    const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, { expiresIn: '24h' });
+    res.cookie('admin_token', token, { 
+      httpOnly: true, 
+      secure: true, 
+      sameSite: 'lax', // Relaxed for better redirect support
+      path: '/',      // Explicit root path
+      maxAge: 86400000 
+    });
     res.json({ success: true });
   } catch (e) {
     res.status(500).json({ error: `Login error: ${e.message}` });
   }
+});
+
+// ── Logout ──
+app.post('/api/logout', (req, res) => {
+  res.clearCookie('admin_token', { path: '/' });
+  res.json({ success: true });
+});
+
+app.get('/api/auth-check', (req, res) => {
+  const token = req.cookies ? req.cookies.admin_token : null;
+  if (!token) return res.json({ authenticated: false, debug: 'No cookie' });
+  jwt.verify(token, JWT_SECRET, (err, decoded) => {
+    if (err) return res.json({ authenticated: false, debug: err.message });
+    res.json({ authenticated: true, username: decoded.username });
+  });
 });
 
 // ── Submit Order (Direct to DB Storage) ──
