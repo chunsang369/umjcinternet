@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const DATABASE_URL = "postgresql://neondb_owner:npg_ZXo0MyO6zWhp@ep-dawn-violet-a128a5bu-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+const DATABASE_URL = process.env.DATABASE_URL;
 
 async function migrate() {
     const client = new Client({
