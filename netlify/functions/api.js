@@ -55,9 +55,16 @@ function authenticateToken(req, res, next) {
 //  AUTH API
 // ══════════════════════════════════════════════════════════════
 app.post('/api/login', async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password } = req.body || {};
   
   try {
+    const receivedKeys = req.body ? Object.keys(req.body).join(', ') : 'null';
+    if (!username) {
+      return res.status(400).json({ 
+        error: `DEBUG: Username is missing. Received keys: [${receivedKeys}]` 
+      });
+    }
+
     const result = await pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1)', [username.trim()]);
     if (result.rows.length === 0) return res.status(401).json({ error: 'DEBUG: User account not found in DB.' });
 
