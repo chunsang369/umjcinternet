@@ -3,24 +3,186 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ConnectEase Admin Login</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="admin.css">
+  <title>Admin Login — ConnectEase Korea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #0066FF;
+      --primary-light: #E8F0FE;
+      --bg: #F4F7FE;
+      --text: #2B3674;
+      --text-light: #A3AED0;
+      --border: #E0E5F2;
+      --white: #FFFFFF;
+      --font: 'Inter', sans-serif;
+      --danger: #EF4444;
+      --radius: 16px;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .login-card {
+      background: var(--white);
+      padding: 40px 36px;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    .login-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .login-logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #0066FF 0%, #00C6FF 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .login-logo-text {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .login-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      margin-bottom: 32px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: var(--font);
+      color: var(--text);
+      background: #FAFCFF;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(0,102,255,0.08);
+    }
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--white);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .login-btn:hover {
+      background: #0052CC;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(0,102,255,0.25);
+    }
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 16px;
+      display: none;
+    }
+  </style>
 </head>
-<body style="background: var(--color-bg); display: flex; align-items: center; justify-content: center; height: 100vh;">
+<body>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🌐</div>
+      <span class="login-logo-text">ConnectEase</span>
+    </div>
+    <p class="login-subtitle">Admin Dashboard Login</p>
 
-  <div class="admin-login-box text-center shadow-lg" style="background: white; padding: var(--space-8); border-radius: var(--radius-lg); width: 100%; max-width: 400px;">
-    <h1 style="color: var(--color-primary); font-family: var(--font-display); font-size: var(--font-size-2xl); font-weight: 800; margin-bottom: var(--space-6);">ConnectEase Admin</h1>
-    
-    <form id="loginForm" style="display: flex; flex-direction: column; gap: var(--space-4);">
-      <input type="text" id="username" class="form-control" placeholder="Username" required>
-      <input type="password" id="password" class="form-control" placeholder="Password" required>
-      <button type="submit" class="btn btn-primary btn-lg" style="margin-top: var(--space-2);">Login</button>
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="username" class="form-input" placeholder="Enter your username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="login-btn" id="loginBtn">🔐 Sign In</button>
     </form>
-    
-    <div id="loginError" style="color: var(--color-error); margin-top: var(--space-4); display: none; font-size: var(--font-size-sm);"></div>
+
+    <div class="login-error" id="loginError"></div>
   </div>
 
-  <script src="admin.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errEl = document.getElementById('loginError');
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      errEl.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/admin';
+        } else {
+          errEl.textContent = data.error || 'Invalid username or password.';
+          errEl.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = '🔐 Sign In';
+        }
+      } catch (err) {
+        errEl.textContent = 'Network error. Please try again.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '🔐 Sign In';
+      }
+    });
+  </script>
 </body>
 </html>

@@ -21,7 +21,7 @@ const storage = multer.diskStorage({
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const prefix = file.fieldname === 'arc_file' ? 'arc' :
                    file.fieldname === 'bankbook_file' ? 'bankbook' :
-                   file.fieldname === 'card_file' ? 'card' : 'file';
+                   file.fieldname.startsWith('card_file') ? 'card' : 'file';
     cb(null, prefix + '-' + uniqueSuffix + path.extname(file.originalname));
   }
 });
@@ -29,7 +29,8 @@ const upload = multer({ storage: storage, limits: { fileSize: 10 * 1024 * 1024 }
 const uploadFields = upload.fields([
   { name: 'arc_file', maxCount: 1 },
   { name: 'bankbook_file', maxCount: 1 },
-  { name: 'card_file', maxCount: 1 }
+  { name: 'card_file_front', maxCount: 1 },
+  { name: 'card_file_back', maxCount: 1 }
 ]);
 
 const app = express();
@@ -145,7 +146,9 @@ app.post('/api/orders', uploadFields, (req, res) => {
     const d = req.body;
     const arcFilename = req.files?.arc_file?.[0]?.filename || (d.arc_filename || '');
     const bankbookFilename = req.files?.bankbook_file?.[0]?.filename || '';
-    const cardFilename = req.files?.card_file?.[0]?.filename || '';
+    const cardFilenameFront = req.files?.card_file_front?.[0]?.filename || '';
+    const cardFilenameBack = req.files?.card_file_back?.[0]?.filename || '';
+    const cardFilename = (cardFilenameFront && cardFilenameBack) ? `${cardFilenameFront},${cardFilenameBack}` : (cardFilenameFront || cardFilenameBack || '');
     const orderId = 'CE-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
     const now = new Date().toISOString();
 

@@ -649,7 +649,6 @@ function initApplyPage() {
       const confirmCheck = document.getElementById('confirmCheck').checked;
 
       if (!fullName) { showToast('Please enter your full name.', 'error'); return; }
-      if (!/^\d{6}-?\d{7}$/.test(arcNumber)) { showToast('Please enter a valid ARC number (e.g. 000000-0000000).', 'error'); return; }
       if (!/^010-?\d{3,4}-?\d{4}$/.test(phone)) { showToast('Please enter a valid Korean phone number (e.g. 010-1234-5678).', 'error'); return; }
       if (!address) { showToast('Please enter your installation address.', 'error'); return; }
       if (!installDate) { showToast('Please select a preferred installation date.', 'error'); return; }
