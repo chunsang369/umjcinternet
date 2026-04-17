@@ -240,6 +240,13 @@ app.get('/uploads/:filename', async (req, res) => {
     console.error('Final catch error:', e);
     res.status(500).json({ error: `DEBUG: Global Error - ${e.message}` });
   }
+// Global Error Handler for Express
+app.use((err, req, res, next) => {
+  console.error('Global Error:', err);
+  res.status(err.status || 500).json({ 
+    error: `DEBUG: Global Exception - ${err.message}`,
+    stack: err.stack ? err.stack.split('\n')[0] : ''
+  });
 });
 
 module.exports.handler = serverless(app);
