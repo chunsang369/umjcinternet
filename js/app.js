@@ -12,14 +12,25 @@ document.addEventListener('DOMContentLoaded', () => {
   if (page === 'home') initHomePage();
   if (page === 'plans') initPlansPage();
   if (page === 'apply') initApplyPage();
+  if (page === 'contact') initContactPage();
 });
 
 // ── Detect current page ──────────────────────────────────────
 function detectPage() {
   const path = window.location.pathname;
-  if (path.includes('plans')) return 'plans';
-  if (path.includes('apply')) return 'apply';
-  if (path.includes('contact')) return 'contact';
+  if (path.includes('plans')) {
+    document.title = "요금제 - ConnectEase Korea";
+    return 'plans';
+  }
+  if (path.includes('apply')) {
+    document.title = "신청하기 - ConnectEase Korea";
+    return 'apply';
+  }
+  if (path.includes('contact')) {
+    document.title = "고객센터 - ConnectEase Korea";
+    return 'contact';
+  }
+  document.title = "ConnectEase Korea - 인터넷 가입 사은품 비교";
   return 'home';
 }
 
@@ -96,7 +107,7 @@ function renderPlanCard(plan) {
   
   // TASK 5: ⭐ Popular Highlight (Fancy Center Top)
   const isPopular = plan.speed === '500Mbps' && (plan.type === 'internet' || (plan.type === 'bundle' && plan.tvTier === 'Economy'));
-  const popularBadge = isPopular ? `<div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ff8a00 0%, #ff5e00 100%); color: white; padding: 4px 20px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 12px rgba(255, 94, 0, 0.4); border: 2px solid white; z-index: 10; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px;">Popular</div>` : '';
+  const popularBadge = isPopular ? `<div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ff8a00 0%, #ff5e00 100%); color: white; padding: 4px 20px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 12px rgba(255, 94, 0, 0.4); border: 2px solid white; z-index: 10; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px;">인기</div>` : '';
   const extraClass = isPopular ? "product-card-popular" : "";
 
   // TASK 4: TV Tier Badge Position (Fancy Vertically Stacked Right Side - Zero Height Wrapper)
@@ -114,19 +125,19 @@ function renderPlanCard(plan) {
           </div>
         </div>
         <h3 class="product-card-name" style="margin-bottom: var(--space-2); display: flex; align-items: center; flex-wrap: wrap;">
-          ${plan.type === 'internet' ? 'Internet Only' : 'Internet + TV Bundle'}
+          ${plan.type === 'internet' ? '인터넷 단독' : '인터넷 + TV 결합'}
         </h3>
         <div style="margin-bottom: var(--space-4);">
-          <span class="wifi-included-badge">📶 + WiFi Included</span>
+          <span class="wifi-included-badge">📶 + WiFi 포함</span>
         </div>
         <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--space-2);">
-          Installation Fee: ₩${plan.installationFee}
+          설치비: ₩${plan.installationFee}
         </p>
         <div class="product-card-footer">
           <div class="product-price">
-            <span class="product-price-value">₩${plan.monthlyFee}<span class="product-price-suffix">/mo</span></span>
+            <span class="product-price-value">₩${plan.monthlyFee}<span class="product-price-suffix">/월</span></span>
           </div>
-          <span class="btn btn-primary btn-sm">Apply</span>
+          <span class="btn btn-primary btn-sm">신청하기</span>
         </div>
       </div>
     </a>
@@ -174,7 +185,7 @@ function initPlansPage() {
     });
 
     if (filtered.length === 0) {
-      grid.innerHTML = '<p class="no-results" style="grid-column: 1 / -1; text-align: center; padding: 40px;">No plans found matching your criteria.</p>';
+      grid.innerHTML = '<p class="no-results" style="grid-column: 1 / -1; text-align: center; padding: 40px;">조건에 맞는 요금제를 찾을 수 없습니다.</p>';
     } else {
       grid.innerHTML = filtered.map(renderPlanCard).join('');
     }
@@ -204,6 +215,12 @@ function initPlansPage() {
   renderPlans();
 }
 
+// ── Contact Page ─────────────────────────────────────────────
+function initContactPage() {
+  // FAQ accordion is already handled by initFAQ()
+  // Contact page is mostly static HTML
+}
+
 function initApplyPage() {
   const area = document.getElementById('orderFormArea');
   if (!area) return;
@@ -222,17 +239,17 @@ function initApplyPage() {
       <div class="step-progress">
         <div class="step-progress-item ${step > 1 ? 'done' : step === 1 ? 'active' : ''}">
           <div class="step-circle">${step > 1 ? '✓' : '1'}</div>
-          <span>Plan</span>
+          <span>요금제 선택</span>
         </div>
         <div class="step-line ${step > 1 ? 'active' : ''}"></div>
         <div class="step-progress-item ${step > 2 ? 'done' : step === 2 ? 'active' : ''}">
           <div class="step-circle">${step > 2 ? '✓' : '2'}</div>
-          <span>Information</span>
+          <span>정보 입력</span>
         </div>
         <div class="step-line ${step > 2 ? 'active' : ''}"></div>
         <div class="step-progress-item ${step === 3 ? 'active' : ''}">
           <div class="step-circle">3</div>
-          <span>Review</span>
+          <span>신청 확인</span>
         </div>
       </div>
     `;
@@ -261,7 +278,7 @@ function initApplyPage() {
       if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
         if (file.size > 4 * 1024 * 1024) {
-          showToast('File is too large for the server. Maximum size is 4MB.', 'error');
+          showToast('파일 크기가 너무 큽니다. 최대 허용 용량은 4MB입니다.', 'error');
           fileInput.value = '';
           return;
         }
@@ -281,43 +298,43 @@ function initApplyPage() {
       ${renderStepProgress(1)}
       <div class="step-card">
         <div class="step-card-header">
-          <h2>Step 1 — Select Your Plan</h2>
-          <p>Choose your internet service provider and plan. All plans include WiFi router.</p>
+          <h2>1단계 — 요금제 선택</h2>
+          <p>희망하시는 통신사와 요금제를 선택해주세요. 모든 요금제에는 WiFi 공유기가 포함되어 있습니다.</p>
         </div>
         <div class="step-card-body">
           <div class="form-group">
-            <label class="form-label">Preferred ISP <span class="required">*</span></label>
+            <label class="form-label">희망 통신사 <span class="required">*</span></label>
             <select id="ispSelect" class="form-select" required>
-              <option value="">Select an Internet Service Provider</option>
-              <option value="KT">KT</option>
+              <option value="">통신사를 선택하세요</option>
+              <option value="KT">KT (추천)</option>
               <option value="SK Broadband">SK Broadband</option>
               <option value="LG U+">LG U+</option>
             </select>
           </div>
 
           <div class="form-group" id="planGroup" style="display: none;">
-            <label class="form-label">Selected Plan <span class="required">*</span></label>
+            <label class="form-label">선택한 요금제 <span class="required">*</span></label>
             <select id="planSelect" class="form-select" required>
-              <!-- Populated dynamically -->
             </select>
           </div>
 
-          <div id="priceDisplay" style="display: none;">
-            <div class="price-display-card">
-              <div class="price-display-label">Monthly Fee (WiFi Included)</div>
-              <div class="price-display-amount" id="displayMonthlyFee">₩0</div>
-              <div style="margin-top: 8px; font-size: var(--font-size-sm); color: var(--color-text-secondary);">
-                Installation Fee (One-time): <strong id="displayInstallFee">₩36,300</strong>
-              </div>
+          <div id="priceDisplay" class="price-display-card" style="display:none">
+            <div class="price-display-row">
+              <span>월 요금 (부가세 포함)</span>
+              <span id="displayMonthlyFee" class="price-display-amount"></span>
+            </div>
+            <div class="price-display-row">
+              <span>설치비 (1회)</span>
+              <span id="displayInstallFee" class="price-display-fee"></span>
             </div>
           </div>
         </div>
         <div class="step-actions">
-          <div></div>
-          <button type="button" id="btnStep1Next" class="btn btn-primary btn-lg" disabled>Next Step →</button>
+          <button type="button" id="btnStep1Next" class="btn btn-primary btn-lg" disabled>다음 단계로 →</button>
         </div>
       </div>
     `;
+
 
     const ispSelect = document.getElementById('ispSelect');
     const planSelect = document.getElementById('planSelect');
@@ -336,7 +353,7 @@ function initApplyPage() {
       const plan = PLANS.find(p => p.id === planId);
       if (!plan) return;
       const fee = parseInt(plan.monthlyFee.replace(/,/g, ''), 10);
-      displayMonthlyFee.textContent = '₩' + fee.toLocaleString() + '/mo';
+      displayMonthlyFee.textContent = '₩' + fee.toLocaleString() + '/월';
       priceDisplay.style.display = 'block';
       btnNext.disabled = false;
     }
@@ -350,10 +367,10 @@ function initApplyPage() {
         return;
       }
       const filtered = PLANS.filter(p => p.provider === isp);
-      planSelect.innerHTML = '<option value="">Choose a plan...</option>' +
+      planSelect.innerHTML = '<option value="">요금제를 선택하세요...</option>' +
         filtered.map(p => `
           <option value="${p.id}">
-            ${p.speed} ${p.type === 'internet' ? 'Internet Only' : '+ ' + p.tvTier + ' TV'} + WiFi — ₩${p.monthlyFee}/mo
+            ${p.speed} ${p.type === 'internet' ? '인터넷 단독' : '+ ' + p.tvTier + ' TV 결합'} + WiFi — ₩${p.monthlyFee}/월
           </option>`).join('');
       planGroup.style.display = 'block';
       updatePriceDisplay();
@@ -378,7 +395,7 @@ function initApplyPage() {
 
     btnNext.addEventListener('click', () => {
       if (!planSelect.value) {
-        showToast('Please select a plan first.', 'error');
+        showToast('요금제를 먼저 선택해주세요.', 'error');
         return;
       }
       formState.isp = ispSelect.value;
@@ -403,17 +420,10 @@ function initApplyPage() {
     }
     const minDateStr = minDate.toISOString().split('T')[0];
 
-  // Localization Setup
-  const path = window.location.pathname;
-  let locAutoDebit = 'Bank Account (Auto Debit)';
-  let datePlaceholder = 'YYYY-MM-DD';
-  let fpLocale = 'en';
-
-  if (path.includes('/kr/')) { locAutoDebit = '은행 계좌 (자동이체)'; datePlaceholder = '연도-월-일'; fpLocale = 'ko'; }
-  else if (path.includes('/th/')) { locAutoDebit = 'บัญชีธนาคาร (หักอัตโนมัติ)'; datePlaceholder = 'ปป-ดด-วว'; fpLocale = 'th'; }
-  else if (path.includes('/vi/')) { locAutoDebit = 'Tài khoản ngân hàng (Ghi nợ tự động)'; datePlaceholder = 'YYYY-MM-DD'; fpLocale = 'vn'; }
-  else if (path.includes('/cn/')) { locAutoDebit = '银行账户（自动扣款）'; datePlaceholder = '年-月-日'; fpLocale = 'zh'; }
-  else if (path.includes('/ar/')) { locAutoDebit = 'حساب بنكي (خصم تلقائي)'; datePlaceholder = 'السنة-الشهر-اليوم'; fpLocale = 'ar'; }
+  // Localization Setup (Removed, Korean Only)
+  let locAutoDebit = '은행 계좌 (자동이체)';
+  let datePlaceholder = '연도-월-일';
+  let fpLocale = 'ko';
 
   window.__locAutoDebit = locAutoDebit;
 
@@ -434,14 +444,10 @@ function initApplyPage() {
       const script = document.createElement('script');
       script.src = 'https://cdn.jsdelivr.net/npm/flatpickr';
       script.onload = () => {
-        if (fpLocale !== 'en') {
-          const l10nScript = document.createElement('script');
-          l10nScript.src = `https://npmcdn.com/flatpickr/dist/l10n/${fpLocale}.js`;
-          l10nScript.onload = () => initFlatpickr();
-          document.head.appendChild(l10nScript);
-        } else {
-          initFlatpickr();
-        }
+        const l10nScript = document.createElement('script');
+        l10nScript.src = `https://npmcdn.com/flatpickr/dist/l10n/${fpLocale}.js`;
+        l10nScript.onload = () => initFlatpickr();
+        document.head.appendChild(l10nScript);
       };
       document.head.appendChild(script);
     } else {
@@ -455,7 +461,7 @@ function initApplyPage() {
         input.placeholder = datePlaceholder;
         window.flatpickr(input, {
           minDate: minDateStr,
-          locale: fpLocale === 'en' ? 'default' : window.flatpickr.l10ns[fpLocale]
+          locale: window.flatpickr.l10ns[fpLocale]
         });
       }
     }
@@ -466,66 +472,64 @@ function initApplyPage() {
       ${renderStepProgress(2)}
       <div class="step-card">
         <div class="step-card-header">
-          <h2>Step 2 — Customer Information</h2>
-          <p>Please enter your details accurately. Fields marked with * are required.</p>
+          <h2>2단계 — 가입자 정보</h2>
+          <p>정보를 정확하게 입력해 주세요. * 표시된 항목은 필수 입력 사항입니다.</p>
         </div>
         <form id="customerForm" class="step-card-body" novalidate>
 
           <div class="form-group">
-            <label class="form-label">Full Name <span class="required">*</span></label>
-            <input type="text" id="fullName" class="form-input" required placeholder="YOUR FULL NAME" value="${formState.fullName || ''}">
-            <span class="form-hint">Exactly as shown on your ARC</span>
+            <label class="form-label">성함 <span class="required">*</span></label>
+            <input type="text" id="fullName" class="form-input" required placeholder="성함을 입력하세요" value="${formState.fullName || ''}">
+            <span class="form-hint">가입자 본인 이름을 정확히 입력하세요</span>
           </div>
 
-          
-
           <div class="form-group">
-            <label class="form-label">Korean Phone Number <span class="required">*</span></label>
+            <label class="form-label">한국 휴대전화 번호 <span class="required">*</span></label>
             <input type="tel" id="phoneNumber" class="form-input" required placeholder="010-XXXX-XXXX" value="${formState.phone || ''}">
-            <span class="form-hint">Must be a 010 number under your own name</span>
+            <span class="form-hint">본인 명의의 010 번호여야 합니다</span>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Installation Address <span class="required">*</span></label>
-            <input type="text" id="installAddress" class="form-input" required placeholder="Full address including unit/apartment number" value="${formState.address || ''}">
-            <span class="form-hint">Full address including unit/apartment number</span>
+            <label class="form-label">설치 주소 <span class="required">*</span></label>
+            <input type="text" id="installAddress" class="form-input" required placeholder="동, 호수를 포함한 상세 주소를 입력하세요" value="${formState.address || ''}">
+            <span class="form-hint">정확한 설치를 위해 상세 주소가 필요합니다</span>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Preferred Installation Date <span class="required">*</span></label>
+            <label class="form-label">희망 설치 일자 <span class="required">*</span></label>
             <input type="date" id="installDate" class="form-input" required min="${minDateStr}" value="${formState.installDate || ''}">
-            <span class="form-hint">Earliest available is 2 business days from today</span>
+            <span class="form-hint">오늘로부터 영업일 기준 최소 2일 이후부터 가능합니다</span>
           </div>
 
           <!-- Payment Method -->
           <div class="form-group">
-            <label class="form-label">Payment Method <span class="required">*</span></label>
+            <label class="form-label">결제 수단 <span class="required">*</span></label>
             <div style="display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2);">
               <label class="payment-option" style="display: flex; align-items: center; gap: var(--space-3); cursor: pointer; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-sm); transition: var(--transition-fast);">
                 <input type="radio" name="paymentMethod" value="bank" style="width: auto; accent-color: var(--color-primary);" ${formState.paymentMethod === 'bank' ? 'checked' : ''}>
-                <span style="font-weight: 500;" id="txtAutoDebit">Bank Account (Auto Debit)</span>
+                <span style="font-weight: 500;" id="txtAutoDebit">은행 계좌 (자동이체)</span>
               </label>
               <label class="payment-option" style="display: flex; align-items: center; gap: var(--space-3); cursor: pointer; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-sm); transition: var(--transition-fast);">
                 <input type="radio" name="paymentMethod" value="card" style="width: auto; accent-color: var(--color-primary);" ${formState.paymentMethod === 'card' ? 'checked' : ''}>
-                <span style="font-weight: 500;">💳 Credit / Debit Card</span>
+                <span style="font-weight: 500;">💳 신용 / 체크 카드</span>
               </label>
             </div>
             <div style="margin-top: 8px; font-size: 0.85rem; color: var(--color-primary); font-weight: 500;">
-              Must be under your own name (Korean bank account or Korean credit/debit card)
+              본인 명의의 한국 은행 계좌 또는 신용/체크 카드여야 합니다
             </div>
           </div>
 
           <!-- Bank Account Fields -->
           <div id="bankFields" style="display: none; flex-direction: column; gap: var(--space-4);">
             <div class="form-group">
-              <label class="form-label">Bank Account Book Photo <span class="required">*</span></label>
+              <label class="form-label">통장 사본 업로드 <span class="required">*</span></label>
               <div class="form-file-upload" id="bankbookUpload">
                 <input type="file" id="bankbookFile" accept=".jpg,.jpeg,.png,.pdf">
                 <div class="upload-icon">📄</div>
-                <p>Click to upload or drag and drop</p>
-                <div class="file-types">Accepted: JPG, PNG, PDF — max 10MB</div>
+                <p>클릭하여 업로드하거나 파일을 여기로 드래그하세요</p>
+                <div class="file-types">허용 형식: JPG, PNG, PDF — 최대 10MB</div>
               </div>
-              <span class="form-hint">Please upload a photo of your bankbook showing your name and account number.</span>
+              <span class="form-hint">성함과 계좌번호가 보이는 통장 사본 사진을 업로드해 주세요</span>
               <div id="bankbookFileName" class="arc-file-name" style="display:none;"></div>
             </div>
           </div>
@@ -534,58 +538,48 @@ function initApplyPage() {
           <div id="cardFields" style="display: none; flex-direction: column; gap: var(--space-4);">
             <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
               <div>
-                <label class="form-label">Card Front Photo <span class="required">*</span></label>
+                <label class="form-label">카드 앞면 사진 <span class="required">*</span></label>
                 <div class="form-file-upload" id="cardUploadFront">
                   <input type="file" id="cardFileFront" accept=".jpg,.jpeg,.png,.pdf">
                   <div class="upload-icon">💳</div>
-                  <p>Click to upload</p>
+                  <p>클릭하여 업로드</p>
                 </div>
-                <span class="form-hint">Upload a clear photo of the front of your card.</span>
+                <span class="form-hint">카드의 앞면 사진을 선명하게 찍어서 업로드해 주세요</span>
                 <div id="cardFileNameFront" class="arc-file-name" style="display:none;"></div>
               </div>
               <div>
-                <label class="form-label">Card Back Photo <span class="required">*</span></label>
+                <label class="form-label">카드 뒷면 사진 <span class="required">*</span></label>
                 <div class="form-file-upload" id="cardUploadBack">
                   <input type="file" id="cardFileBack" accept=".jpg,.jpeg,.png,.pdf">
                   <div class="upload-icon">💳</div>
-                  <p>Click to upload</p>
+                  <p>클릭하여 업로드</p>
                 </div>
-                <span class="form-hint">Upload a clear photo of the back of your card.</span>
+                <span class="form-hint">카드의 뒷면 사진을 선명하게 찍어서 업로드해 주세요</span>
                 <div id="cardFileNameBack" class="arc-file-name" style="display:none;"></div>
               </div>
             </div>
           </div>
 
-          <!-- ARC Photo -->
-          <div class="form-group">
-            <label class="form-label">ARC Photo (Front) <span class="required">*</span></label>
-            <div class="form-file-upload" id="arcUpload">
-              <input type="file" id="arcFile" accept=".jpg,.jpeg,.png,.pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 48px; height: 48px; margin-bottom: 8px; color: var(--color-text-muted);"><rect x="3" y="4" width="18" height="16" rx="3" ry="3"></rect><circle cx="9" cy="10" r="2.5"></circle><path d="M13 16c0-1.66-2-3-4-3s-4 1.34-4 3"></path><line x1="14" y1="10" x2="19" y2="10"></line><line x1="14" y1="14" x2="19" y2="14"></line></svg>
-              <p>Click to upload or drag and drop</p>
-              <div class="file-types">Accepted: JPG, JPEG, PNG, PDF — max 10MB</div>
-            </div>
-            <span class="form-hint">Upload a photo or scan of your Alien Registration Card.</span>
-            <div id="arcFileName" class="arc-file-name" style="display:none;"></div>
-          </div>
+
 
           <!-- Additional Notes -->
           <div class="form-group">
-            <label class="form-label">Additional Notes <span style="color: var(--color-text-muted);">(Optional)</span></label>
-            <textarea id="additionalNotes" class="form-textarea" rows="3" placeholder="Any special instructions or requests...">${formState.notes || ''}</textarea>
+            <label class="form-label">추가 요청 사항 <span style="color: var(--color-text-muted);">(선택)</span></label>
+            <var name="formStateNotes" value="${formState.notes || ''}"/>
+            <textarea id="additionalNotes" class="form-textarea" rows="3" placeholder="특별히 요청하실 사항이 있다면 입력해 주세요...">${formState.notes || ''}</textarea>
           </div>
 
           <!-- Confirmation -->
           <div class="confirm-checkbox-area">
             <label class="confirm-label">
               <input type="checkbox" id="confirmCheck" required>
-              <span>I confirm that I have read the contract terms and understand that an early termination fee applies if I cancel before the contract end date. All submitted information is accurate.</span>
+              <span>계약 조건을 모두 읽었으며, 계약 만료 전 해지 시 위약금이 발생할 수 있음을 이해합니다. 입력한 모든 정보는 사실과 다름없음을 확인합니다.</span>
             </label>
           </div>
         </form>
         <div class="step-actions">
-          <button type="button" id="btnStep2Back" class="btn btn-secondary btn-lg">← Back</button>
-          <button type="button" id="btnStep2Next" class="btn btn-primary btn-lg">Review Application →</button>
+          <button type="button" id="btnStep2Back" class="btn btn-secondary btn-lg">← 이전</button>
+          <button type="button" id="btnStep2Next" class="btn btn-primary btn-lg">신청서 검토하기 →</button>
         </div>
       </div>
     `;
@@ -620,7 +614,7 @@ function initApplyPage() {
     }
 
     // File uploads
-    setupFileUpload('arcUpload', 'arcFile', 'arcFileName');
+
     setupFileUpload('bankbookUpload', 'bankbookFile', 'bankbookFileName');
     setupFileUpload('cardUploadFront', 'cardFileFront', 'cardFileNameFront');
     setupFileUpload('cardUploadBack', 'cardFileBack', 'cardFileNameBack');
@@ -648,36 +642,34 @@ function initApplyPage() {
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
       const confirmCheck = document.getElementById('confirmCheck').checked;
 
-      if (!fullName) { showToast('Please enter your full name.', 'error'); return; }
-      if (!/^010-?\d{3,4}-?\d{4}$/.test(phone)) { showToast('Please enter a valid Korean phone number (e.g. 010-1234-5678).', 'error'); return; }
-      if (!address) { showToast('Please enter your installation address.', 'error'); return; }
-      if (!installDate) { showToast('Please select a preferred installation date.', 'error'); return; }
-      if (!paymentMethod) { showToast('Please select a payment method.', 'error'); return; }
+      if (!fullName) { showToast('성함을 입력해 주세요.', 'error'); return; }
+      if (!/^010-?\d{3,4}-?\d{4}$/.test(phone)) { showToast('유효한 한국 휴대전화 번호를 입력해 주세요 (예: 010-1234-5678).', 'error'); return; }
+      if (!address) { showToast('설치 주소를 입력해 주세요.', 'error'); return; }
+      if (!installDate) { showToast('희망 설치 일자를 선택해 주세요.', 'error'); return; }
+      if (!paymentMethod) { showToast('결제 수단을 선택해 주세요.', 'error'); return; }
 
       const pm = paymentMethod.value;
       if (pm === 'bank') {
         const bankbookFile = document.getElementById('bankbookFile').files[0];
-        if (!bankbookFile) { showToast('Please upload your bank account book photo.', 'error'); return; }
+        if (!bankbookFile) { showToast('통장 사본 사본 사진을 업로드해 주세요.', 'error'); return; }
         formState.bankbookFile = bankbookFile;
       } else {
         const cardFileFront = document.getElementById('cardFileFront').files[0];
         const cardFileBack = document.getElementById('cardFileBack').files[0];
-        if (!cardFileFront) { showToast('Please upload the front photo of your card.', 'error'); return; }
-        if (!cardFileBack) { showToast('Please upload the back photo of your card.', 'error'); return; }
+        if (!cardFileFront) { showToast('카드 앞면 사진을 업로드해 주세요.', 'error'); return; }
+        if (!cardFileBack) { showToast('카드 뒷면 사진을 업로드해 주세요.', 'error'); return; }
         formState.cardFileFront = cardFileFront;
         formState.cardFileBack = cardFileBack;
       }
 
-      const arcFile = document.getElementById('arcFile').files[0];
-      if (!arcFile) { showToast('Please upload your ARC photo.', 'error'); return; }
-      if (!confirmCheck) { showToast('Please confirm the terms before proceeding.', 'error'); return; }
+      if (!confirmCheck) { showToast('진행을 위해 약관 동의를 체크해 주세요.', 'error'); return; }
 
       formState.fullName = fullName;
       formState.phone = phone;
       formState.address = address;
       formState.installDate = installDate;
       formState.paymentMethod = pm;
-      formState.arcFile = arcFile;
+
       formState.notes = document.getElementById('additionalNotes').value;
 
       renderStep3();
@@ -690,50 +682,50 @@ function initApplyPage() {
   function renderStep3() {
     const plan = formState.plan;
     const fee = parseInt(plan.monthlyFee.replace(/,/g, ''), 10);
-    const planLabel = plan.type === 'internet' ? 'Internet Only + WiFi' : plan.tvTier + ' TV + WiFi';
+    const planLabel = plan.type === 'internet' ? '인터넷 전용 + 와이파이' : plan.tvTier + ' TV + 와이파이';
 
     area.innerHTML = `
       ${renderStepProgress(3)}
       <div class="step-card">
         <div class="step-card-header">
-          <h2>Step 3 — Review Your Application</h2>
-          <p>Please verify all information below before submitting.</p>
+          <h2>3단계 — 신청 정보 확인</h2>
+          <p>제출하시기 전에 아래 정보를 다시 한번 확인해 주세요.</p>
         </div>
         <div class="step-card-body">
           <div class="review-section">
-            <h3>📶 Plan Details</h3>
+            <h3>📶 요금제 상세</h3>
             <div class="review-grid">
-              <div class="review-row"><span class="review-label">ISP</span><span class="review-value">${formState.isp}</span></div>
-              <div class="review-row"><span class="review-label">Plan</span><span class="review-value">${plan.speed} — ${planLabel}</span></div>
-              <div class="review-row"><span class="review-label">Monthly Fee</span><span class="review-value" style="color: var(--color-primary); font-size: 1.1em;">₩${fee.toLocaleString()}/mo</span></div>
-              <div class="review-row"><span class="review-label">Installation Fee</span><span class="review-value">₩${plan.installationFee} (one-time)</span></div>
+              <div class="review-row"><span class="review-label">통신사</span><span class="review-value">${formState.isp}</span></div>
+              <div class="review-row"><span class="review-label">요금제</span><span class="review-value">${plan.speed} — ${planLabel}</span></div>
+              <div class="review-row"><span class="review-label">월 요금</span><span class="review-value" style="color: var(--color-primary); font-size: 1.1em;">₩${fee.toLocaleString()}/월</span></div>
+              <div class="review-row"><span class="review-label">설치비</span><span class="review-value">₩${plan.installationFee} (1회)</span></div>
             </div>
           </div>
 
           <div class="review-section">
-            <h3>👤 Customer Information</h3>
+            <h3>👤 가입자 정보</h3>
             <div class="review-grid">
-              <div class="review-row"><span class="review-label">Full Name</span><span class="review-value">${formState.fullName}</span></div>
+              <div class="review-row"><span class="review-label">성함</span><span class="review-value">${formState.fullName}</span></div>
               
               
-              <div class="review-row"><span class="review-label">Phone</span><span class="review-value">${formState.phone}</span></div>
-              <div class="review-row"><span class="review-label">Address</span><span class="review-value">${formState.address}</span></div>
-              <div class="review-row"><span class="review-label">Install Date</span><span class="review-value">${formState.installDate}</span></div>
-              <div class="review-row"><span class="review-label">Payment</span><span class="review-value">${formState.paymentMethod === 'bank' ? '🏦 ' + window.__locAutoDebit : '💳 Credit / Debit Card'}</span></div>
+              <div class="review-row"><span class="review-label">전화번호</span><span class="review-value">${formState.phone}</span></div>
+              <div class="review-row"><span class="review-label">설치 주소</span><span class="review-value">${formState.address}</span></div>
+              <div class="review-row"><span class="review-label">설치 희망일</span><span class="review-value">${formState.installDate}</span></div>
+              <div class="review-row"><span class="review-label">결제 수단</span><span class="review-value">${formState.paymentMethod === 'bank' ? '🏦 은행 계좌 (자동이체)' : '💳 신용 / 체크 카드'}</span></div>
               ${formState.paymentMethod === 'bank' ? `
-                <div class="review-row"><span class="review-label">Bankbook Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.bankbookFile?.name || 'Uploaded'}</span></div>
+                <div class="review-row"><span class="review-label">통장 사본</span><span class="review-value" style="color: var(--color-success);">✓ 업로드 완료 (${formState.bankbookFile?.name || 'File'})</span></div>
               ` : `
-                <div class="review-row"><span class="review-label">Card Photo (Front)</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.cardFileFront?.name || 'Uploaded'}</span></div>
-                <div class="review-row"><span class="review-label">Card Photo (Back)</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.cardFileBack?.name || 'Uploaded'}</span></div>
+                <div class="review-row"><span class="review-label">카드 앞면</span><span class="review-value" style="color: var(--color-success);">✓ 업로드 완료 (${formState.cardFileFront?.name || 'File'})</span></div>
+                <div class="review-row"><span class="review-label">카드 뒷면</span><span class="review-value" style="color: var(--color-success);">✓ 업로드 완료 (${formState.cardFileBack?.name || 'File'})</span></div>
               `}
-              <div class="review-row"><span class="review-label">ARC Photo</span><span class="review-value" style="color: var(--color-success);">✓ ${formState.arcFile?.name || 'Uploaded'}</span></div>
-              <div class="review-row"><span class="review-label">Notes</span><span class="review-value">${formState.notes || 'None'}</span></div>
+
+              <div class="review-row"><span class="review-label">추가 메모</span><span class="review-value">${formState.notes || '없음'}</span></div>
             </div>
           </div>
         </div>
         <div class="step-actions">
-          <button type="button" id="btnStep3Back" class="btn btn-secondary btn-lg">← Edit Details</button>
-          <button type="button" id="btnConfirmSubmit" class="btn btn-primary btn-lg">Confirm & Submit ✓</button>
+          <button type="button" id="btnStep3Back" class="btn btn-secondary btn-lg">← 정보 수정</button>
+          <button type="button" id="btnConfirmSubmit" class="btn btn-primary btn-lg">신청 완료 접수 ✓</button>
         </div>
       </div>
     `;
@@ -744,12 +736,12 @@ function initApplyPage() {
 
     document.getElementById('btnConfirmSubmit').addEventListener('click', async () => {
       const btn = document.getElementById('btnConfirmSubmit');
-      btn.textContent = 'Submitting...';
+      btn.textContent = '제출 중...';
       btn.disabled = true;
 
       const fd = new FormData();
       const plan = formState.plan;
-      const planLabel = plan.type === 'internet' ? 'Internet Only + WiFi' : plan.tvTier + ' TV + WiFi';
+      const planLabel = plan.type === 'internet' ? '인터넷 전용 + 와이파이' : plan.tvTier + ' TV + 와이파이';
 
       fd.append('isp', formState.isp);
       fd.append('plan_name', planLabel);
@@ -757,7 +749,7 @@ function initApplyPage() {
       fd.append('tv_tier', plan.type === 'bundle' ? plan.tvTier : '');
       fd.append('monthly_fee', plan.monthlyFee);
       fd.append('installation_fee', plan.installationFee);
-      fd.append('wifi_router', 'Included');
+      fd.append('wifi_router', '포함');
       fd.append('customer_name', formState.fullName);
       fd.append('phone', formState.phone);
       fd.append('address', formState.address);
@@ -766,15 +758,15 @@ function initApplyPage() {
       fd.append('notes', formState.notes || '');
 
       if (formState.paymentMethod === 'bank') {
-        fd.append('bank_info', 'Bank Account Book Provided');
+        fd.append('bank_info', '통장 사본 제공됨');
         if (formState.bankbookFile) fd.append('bankbook_file', formState.bankbookFile);
       } else {
-        fd.append('bank_info', 'Credit / Debit Card Photos Provided');
+        fd.append('bank_info', '신용/체크 카드 사진 제공됨');
         if (formState.cardFileFront) fd.append('card_file_front', formState.cardFileFront);
         if (formState.cardFileBack) fd.append('card_file_back', formState.cardFileBack);
       }
 
-      if (formState.arcFile) fd.append('arc_file', formState.arcFile);
+
 
       try {
         const res = await fetch('/api/orders', {
@@ -785,14 +777,14 @@ function initApplyPage() {
         if (data.success) {
           renderSuccess(data.orderId);
         } else {
-          const errorMsg = data.error || 'Failed to submit application.';
-          showToast(errorMsg + ' Please try again.', 'error');
-          btn.textContent = 'Confirm & Submit ✓';
+          const errorMsg = data.error || '신청서 제출에 실패했습니다.';
+          showToast(errorMsg + ' 다시 시도해 주세요.', 'error');
+          btn.textContent = '신청 완료 접수 ✓';
           btn.disabled = false;
         }
       } catch (err) {
-        showToast('Network error: ' + err.message + '. Please try again.', 'error');
-        btn.textContent = 'Confirm & Submit ✓';
+        showToast('네트워크 오류: ' + err.message + '. 다시 시도해 주세요.', 'error');
+        btn.textContent = '신청 완료 접수 ✓';
         btn.disabled = false;
       }
     });
@@ -805,13 +797,13 @@ function initApplyPage() {
     area.innerHTML = `
       <div class="success-message">
         <div class="success-icon">✅</div>
-        <h2>Application Received!</h2>
+        <h2>신청이 완료되었습니다!</h2>
         <p style="font-size: var(--font-size-lg); margin-bottom: var(--space-4);">
-          Your order ID is: <strong style="color: var(--color-primary);">${orderId}</strong>
+          주문 번호: <strong style="color: var(--color-primary);">${orderId}</strong>
         </p>
-        <p>Thank you for applying. We will review your application and contact you via phone or message shortly to confirm your installation schedule.</p>
+        <p>신청해 주셔서 감사합니다. 담당자가 신청 내용을 검토한 후, 설치 일정 확정을 위해 곧 전화 또는 메시지로 연락드리겠습니다.</p>
         <div style="margin-top: var(--space-8);">
-          <a href="index.html" class="btn btn-primary btn-lg">Return to Homepage</a>
+          <a href="index.html" class="btn btn-primary btn-lg">홈페이지로 돌아가기</a>
         </div>
       </div>
     `;

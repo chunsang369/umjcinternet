@@ -50,7 +50,7 @@ const PLANS = [
 ];
 
 const TV_TIER_DESC = {
-  'Economy': '~180 channels. Budget-friendly option for basic TV viewing.',
-  'Standard': '~211 channels. Most popular option for general households.',
-  'All': '235+ channels + VOD content. Best for families who watch a lot of TV.'
+  'Economy': '~180개 채널. 기본 TV 시청을 위한 경제적인 선택.',
+  'Standard': '~211개 채널. 일반 가정에서 가장 인기 있는 옵션.',
+  'All': '235개 이상 채널 + VOD 콘텐츠. TV를 많이 시청하는 가족에게 적합.'
 };
